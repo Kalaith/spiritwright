@@ -108,6 +108,20 @@ $godot = '..\small_following\exports\tooling\Godot_v4.2.2-stable_win64_console.e
 & $godot --path . --script res://tools/capture.gd -- C:\temp\captures        # screenshots of every screen
 ```
 
+## Promoter capture
+
+Promoter uses the shared [Godot capture driver](../godot_toolkit/tools/promo/README.md); this project does not need its own capture script. The game opens on its title screen. Use the game's documented menu, campaign, laboratory and battle flow to stage public features. See the [Promoter plan and update rules](../../local_apps/promoter/adapters/godot/README.md).
+
+From this project root, check whether source changes need an update video:
+
+```powershell
+$promoter = (Resolve-Path '..\..\local_apps\promoter').Path
+$project = (Resolve-Path '.').Path
+& "$promoter\scripts\godot-promo.ps1" -Mode status -ProjectRoot $project -ProjectKey spiritwright
+```
+
+Keep `spiritwright` as the project key for later videos. Put plans and generated media under Promoter's ignored `data/media/` directory.
+
 ## Publishing
 
 `publish.ps1` and `publish-itch.ps1` are thin wrappers around the shared publisher in `../godot_toolkit/publishing/`. `.\publish.ps1 -BuildOnly` exports Web and Windows builds into `builds/publish/`; `.\publish.ps1` also copies the web build to `PREVIEW_ROOT/games/spiritwright` (served at `http://127.0.0.1/games/spiritwright/`) and records the deployment in Project Roost; `-Production` / `-FTP` target production; `publish-itch.ps1` pushes to itch.io. The web build needs the COOP/COEP headers in the toolkit's `web.htaccess`, deployed beside it; a game's own `tools/publishing/web.htaccess` would override it. `-DryRun` changes nothing.
