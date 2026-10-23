@@ -105,7 +105,7 @@ $godot = 'C:\Program Files\Godot\Godot_v4.7.2-stable_win64_console.exe'
 & $godot --headless --path . --script res://tools/sim_checks.gd -- --only=save # scenarios whose name contains "save"
 & $godot --headless --path . --script res://tools/sim_checks.gd -- --report   # + balance report (campaign and Crucible, ~1.5 min)
 & $godot --headless --path . --script res://tools/sim_checks.gd -- --crucible # + the Crucible's balance report alone
-& $godot --path . --script res://tools/capture.gd -- C:\temp\captures        # screenshots of every screen
+& $godot --path . --script res://tools/capture.gd                        # screenshots of every screen into docs/verification
 ```
 
 ## Promoter capture

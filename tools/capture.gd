@@ -2,7 +2,8 @@ extends "res://addons/hatchery/testing/capture_runner.gd"
 ## Drives the real game through every screen and saves a PNG of each, using a
 ## throwaway save file, on the toolkit's capture runner. Needs a rendering
 ## window (not --headless):
-##   godot --path . --script res://tools/capture.gd -- <output dir> [--size=1280x720]
+##   godot --path . --script res://tools/capture.gd
+## Shots go to docs/verification/ (the toolkit's capture runner).
 
 const Challenges = preload("res://scripts/core/challenges.gd")
 const Expect = preload("res://addons/hatchery/testing/expect.gd")

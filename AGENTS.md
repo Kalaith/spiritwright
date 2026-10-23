@@ -4,7 +4,7 @@ Spiritwright is a 2D, browser-playable Godot game: a PvE, collection-focused aut
 
 Read before working:
 
-- `Spiritwright_Game_Design.md`: the game design document. Respect its pillars; it is the source of truth for intent.
+- `docs/GAME_DESIGN.md`: the game design document. Respect its pillars; it is the source of truth for intent.
 - `README.md`: how to run, check and publish, and the prototype decisions taken for the GDD's open questions.
 
 ## Product invariants
@@ -33,7 +33,7 @@ Read before working:
 
 - The checks live in `tools/sim_checks.gd` (on the toolkit's `testing/check_runner.gd`), a headless runner for the data, growth, progression and simulation (`--headless --path . --script res://tools/sim_checks.gd`, `-- --only=<text>` to run some). It prints PASS/FAIL per scenario and exits non-zero on failure. Scenarios are `check_*` methods in `tools/checks/` modules extending `check_module.gd`; each gathers `_check` assertions and ends with `return verdict()`. Add one when a simulation or progression rule lands.
 - `-- --report` on the same command prints a balance report: the win rate of random legal builds for each stage in campaign order. Use it when retuning data.
-- `tools/capture.gd` (on the toolkit's `testing/capture_runner.gd`) drives the real game through every screen and saves PNGs (needs a window, not `--headless`). Use it alongside running the game to verify visuals.
+- `tools/capture.gd` (on the toolkit's `testing/capture_runner.gd`) drives the real game through every screen and saves PNGs flat to `docs/verification/` (needs a window, not `--headless`). Use it alongside running the game to verify visuals.
 
 ## Commit voice
 
@@ -49,7 +49,7 @@ Publishing (`publish.ps1`, `publish-itch.ps1`) requires separate authorisation. 
 
 ## Shared WebHatchery Godot standards
 
-This section is identical in the AGENTS.md of every WebHatchery Godot project (`bound_god`, `small_following`, `spiritwright`, `godot_toolkit`). Change it in all four together; project-specific rules go in the sections above.
+This section is identical in the AGENTS.md of every WebHatchery Godot project (`auto_resolved`, `azure_dreams`, `bound_god`, `personal_best`, `small_following`, `spiritwright`, `godot_toolkit`). Change it in all seven together; project-specific rules go in the sections above.
 
 ### Working
 
@@ -75,6 +75,13 @@ This section is identical in the AGENTS.md of every WebHatchery Godot project (`
 - Checks do not gate commits. Run the full set (the project's checks, if any, and a parse/import check with `--headless --editor --quit`) when a major feature or milestone is finished, and fix what they find before calling it done.
 - Headless checks do not verify visuals, audio, input or feel. Verify anything visual by running the game (`Run.ps1`) and looking at it.
 - Say plainly what was and was not checked.
+
+### Verification images
+
+- There is one folder for verification images: `docs/verification/`, flat. It holds a `.gdignore` (so does `docs/`); keep both. Reference art goes in `docs/reference/` or `docs/art/`, never here.
+- Take screenshots through the toolkit's capture runner (`testing/capture_runner.gd`) or `testing/capture_paths.gd` (`CapturePaths.file(label)`). Do not pass an output directory or write captures anywhere else (`builds/`, `exports/`, OS temp, `user://`).
+- Names are stable `<label>.png`: no subfolders, timestamps, run or revision suffixes, size suffixes, `-final`/`-fix` variants or backup copies. A new capture of the same screen or state overwrites its file; add a label only for a genuinely new screen or state.
+- Capture at one window size and one UI scale per game, and look at the image before saying a visual change works.
 
 ### Size limits (hard rule)
 
