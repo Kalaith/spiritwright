@@ -72,6 +72,8 @@ func new_game() -> void:
 			if id in start.unlocks.get(kind, []):
 				unlocks[kind].append(id)
 	team = start.team.duplicate(true)
+	for loadout in team:
+		loadout["lane"] = int(loadout.lane)
 	cores = 0
 	cleared = []
 	battles = 0

@@ -1,6 +1,6 @@
 # Spiritwright
 
-A 2D, browser-playable PvE auto-battler built in Godot 4.2.2. Collect spirits, build golem vessels for them from frames, arms, legs and sigils, arrange a team of up to six on a 3x2 board and watch a deterministic battle decide whether your theory works. Design: `Spiritwright_Game_Design.md`.
+A 2D, browser-playable PvE auto-battler built in Godot 4.7.2. Collect spirits, build golem vessels for them from frames, arms, legs and sigils, arrange a team of up to six on a 3x2 board and watch a deterministic battle decide whether your theory works. Design: `Spiritwright_Game_Design.md`.
 
 ## What is in this build (GDD section 10 vertical slice)
 
@@ -100,7 +100,7 @@ The game loads the shared toolkit (`../godot_toolkit`) as `res://addons/hatchery
 
 ```powershell
 .\Run.ps1                                     # run in the editor's game window
-$godot = '..\small_following\exports\tooling\Godot_v4.2.2-stable_win64_console.exe'
+$godot = 'C:\Program Files\Godot\Godot_v4.7.2-stable_win64_console.exe'
 & $godot --headless --path . --script res://tools/sim_checks.gd               # checks
 & $godot --headless --path . --script res://tools/sim_checks.gd -- --only=save # scenarios whose name contains "save"
 & $godot --headless --path . --script res://tools/sim_checks.gd -- --report   # + balance report (campaign and Crucible, ~1.5 min)
