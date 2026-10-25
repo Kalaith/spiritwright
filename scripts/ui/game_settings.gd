@@ -7,7 +7,7 @@ extends RefCounted
 const SettingsStore = preload("res://addons/hatchery/settings/settings_store.gd")
 const SettingsPanel = preload("res://addons/hatchery/ui/settings_panel.gd")
 const Display = preload("res://addons/hatchery/settings/display.gd")
-const Levels = preload("res://addons/hatchery/audio/levels.gd")
+const EngineSettings = preload("res://addons/hatchery/settings/engine_settings.gd")
 const UiKit = preload("res://addons/hatchery/ui/ui_kit.gd")
 
 const AMBIENCE_BUS: String = "Ambience"
@@ -28,16 +28,17 @@ const WORDS: Dictionary = {
 }
 
 var store: SettingsStore
-var tree: SceneTree
+var engine: EngineSettings
 var shake_enabled: bool:
 	get:
 		return bool(store.values.screen_shake)
 
 
 func _init(scene_tree: SceneTree, path: String = "user://settings.json") -> void:
-	tree = scene_tree
 	store = SettingsStore.new(DEFAULTS, path)
-	Levels.ensure_bus(AMBIENCE_BUS)
+	engine = EngineSettings.new(store, scene_tree, {"Master": "master", AMBIENCE_BUS: "ambience"})
+	engine.scale_min = SCALE_MIN
+	engine.scale_max = SCALE_MAX
 
 
 func load_and_apply() -> void:
@@ -46,25 +47,16 @@ func load_and_apply() -> void:
 
 
 func apply_all() -> void:
-	for key in DEFAULTS:
-		apply(key)
+	engine.apply_all()
 
 
 ## Pushes one changed value to the engine ("" applies everything).
 func apply(key: String) -> void:
-	match key:
-		"":
-			apply_all()
-		"master", "ambience", "muted":
-			Levels.apply_buses(store.values, {"Master": "master", AMBIENCE_BUS: "ambience"}, "muted")
-		"fullscreen":
-			Display.set_fullscreen(bool(store.values.fullscreen))
-		"ui_scale":
-			Display.set_ui_scale(tree, ui_scale())
+	engine.apply(key)
 
 
 func ui_scale() -> float:
-	return Display.scale_from_fraction(float(store.values.ui_scale), SCALE_MIN, SCALE_MAX)
+	return engine.ui_scale()
 
 
 ## The settings page, ready to add over the current screen. A browser can
@@ -79,9 +71,6 @@ func make_page() -> Control:
 	page.panel_size = Vector2(680, 600)
 	page.commit_on_release = ["ui_scale"]
 	page.text = func(word: String, english: String) -> String: return WORDS.get(word, english)
-	page.slider_text = func(word: String, value: float) -> String:
-		if word == "ui_scale":
-			return "%d%%" % roundi(Display.scale_from_fraction(value, SCALE_MIN, SCALE_MAX) * 100.0)
-		return "%d%%" % roundi(value * 100.0)
+	page.slider_text = engine.slider_text
 	page.applied.connect(apply)
 	return page

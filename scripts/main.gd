@@ -17,6 +17,7 @@ const CodexScreen = preload("res://scripts/ui/codex_screen.gd")
 const CrucibleScreen = preload("res://scripts/ui/crucible_screen.gd")
 const Crucible = preload("res://scripts/core/crucible.gd")
 const ScreenSwitcher = preload("res://addons/hatchery/ui/screen_switcher.gd")
+const SettingsHost = preload("res://addons/hatchery/ui/settings_host.gd")
 const GameSettings = preload("res://scripts/ui/game_settings.gd")
 const Ambience = preload("res://addons/hatchery/audio/ambience.gd")
 const AmbienceBeds = preload("res://scripts/ui/ambience_beds.gd")
@@ -32,10 +33,12 @@ var screen: Control:
 var selected_stage: String = ""
 var settings: GameSettings
 var ambience: Ambience
-## The settings page while it is open over the current screen.
-var settings_page: Control
-## What had focus when the settings page opened, to return to on close.
-var _focus_before: Control
+## Opens the settings page over the current screen, and gives focus back on close.
+var settings_host: SettingsHost = SettingsHost.new(self) as SettingsHost
+## The settings page while it is open.
+var settings_page: Control:
+	get:
+		return settings_host.page
 
 
 func _ready() -> void:
@@ -70,23 +73,14 @@ func _swap(next: Control, back: Callable, bed: String = "workshop") -> void:
 
 
 func open_settings() -> void:
-	if is_instance_valid(settings_page):
+	var page: Control = settings_host.open(settings.make_page)
+	if page == null:
 		return
-	_focus_before = get_viewport().gui_get_focus_owner()
-	settings_page = settings.make_page()
-	settings_page.close_requested.connect(close_settings)
-	settings_page.applied.connect(_on_setting_applied)
-	add_child(settings_page)
-	settings_page.close_button.grab_focus.call_deferred()
+	page.applied.connect(_on_setting_applied)
 
 
 func close_settings() -> void:
-	if not is_instance_valid(settings_page):
-		return
-	settings_page.queue_free()
-	settings_page = null
-	if is_instance_valid(_focus_before) and _focus_before.is_visible_in_tree():
-		_focus_before.grab_focus.call_deferred()
+	settings_host.close()
 
 
 func _on_setting_applied(key: String) -> void:
