@@ -1,5 +1,6 @@
-extends RefCounted
-## What every check module shares: the catalog (loaded once), assertions
+extends "res://addons/hatchery/testing/check_module.gd"
+## What every check module shares (the toolkit's check_module.gd gathers the
+## assertions): the catalog (loaded once), assertions
 ## gathered into one verdict per scenario, and the builders the scenarios fight
 ## with. The toolkit's check runner (see tools/sim_checks.gd) calls each
 ## `check_*` method, which ends with `return verdict()`: "" when every
@@ -14,7 +15,6 @@ const Det = preload("res://addons/hatchery/core/det.gd")
 static var _shared: Catalog = null
 
 var catalog: Catalog
-var _failed: Array[String] = []
 
 
 func _init() -> void:
@@ -27,18 +27,6 @@ static func shared_catalog() -> Catalog:
 		_shared = Catalog.new()
 		_shared.load_all()
 	return _shared
-
-
-func _check(name: String, ok: bool, detail: String = "") -> void:
-	if not ok:
-		_failed.append(name + ("  (" + detail + ")" if not detail.is_empty() else ""))
-
-
-## "" when every _check since the last verdict held, else what failed.
-func verdict() -> String:
-	var result: String = "; ".join(_failed)
-	_failed.clear()
-	return result
 
 
 ## A new game that never touches the disk.
