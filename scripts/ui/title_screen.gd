@@ -9,10 +9,11 @@ signal settings_requested
 const Style = preload("res://scripts/ui/style.gd")
 const TitleBackdrop = preload("res://addons/hatchery/ui/title_backdrop.gd")
 const TITLE_ART: Texture2D = preload("res://assets/art/ui/title_screen.png")
+const Confirm = preload("res://addons/hatchery/ui/confirm.gd")
 
 var has_save: bool = false
 var notice: String = ""
-var _confirm: VBoxContainer
+var _confirm: Confirm
 var _new_button: Button
 
 
@@ -55,12 +56,12 @@ func _ready() -> void:
 	if not has_save:
 		_new_button.call_deferred("grab_focus")
 	buttons.add_child(Style.button("Settings", func(): settings_requested.emit(), 18))
-	_confirm = Style.vbox(8)
+	_confirm = Confirm.new()
 	_confirm.alignment = BoxContainer.ALIGNMENT_CENTER
-	_confirm.add_child(Style.label("Erase your laboratory?", 15, Style.BAD))
-	_confirm.add_child(Style.button("Erase and start", func(): new_game_requested.emit(), 15))
-	_confirm.add_child(Style.button("Keep it", func(): _confirm.hide(), 15))
-	_confirm.hide()
+	_confirm.add_theme_constant_override("separation", 8)
+	_confirm.setup(Style.label("Erase your laboratory?", 15, Style.BAD),
+		Style.button("Erase and start", func(): pass, 15), Style.button("Keep it", func(): pass, 15))
+	_confirm.confirmed.connect(func(): new_game_requested.emit())
 	column.add_child(_confirm)
 	if not notice.is_empty():
 		var note := Style.wrapped(notice, 14, Style.GOLD)
@@ -73,6 +74,6 @@ func _ready() -> void:
 
 func _on_new_game() -> void:
 	if has_save:
-		_confirm.show()
+		_confirm.ask(_new_button)
 	else:
 		new_game_requested.emit()

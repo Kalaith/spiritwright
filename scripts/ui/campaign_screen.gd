@@ -16,6 +16,7 @@ const GolemArt = preload("res://scripts/ui/golem_art.gd")
 const CampaignMap = preload("res://scripts/ui/campaign_map.gd")
 const CodexText = preload("res://scripts/ui/codex_text.gd")
 const EnemyCard = preload("res://scripts/ui/enemy_card.gd")
+const Confirm = preload("res://addons/hatchery/ui/confirm.gd")
 
 var catalog: RefCounted
 var progression: RefCounted
@@ -236,12 +237,15 @@ func _new_game_plus_offer() -> Control:
 	box.add_child(Style.label("New Game+ %d" % (progression.cycle + 1), 17, Style.GOLD))
 	box.add_child(Style.wrapped("%s has fallen. Walk the road again from the Mossy Gate: your spirits, their levels, your parts and golems come with you, and every wild spirit stands %d levels stronger (up to Lv %d)." % [
 		catalog.stages[catalog.finale_id].name, step, int(catalog.num("level_cap"))], 13))
-	var confirm := Style.hbox(8)
-	confirm.add_child(Style.label("Start over the map?", 14, Style.BAD))
-	confirm.add_child(Style.button("Begin", func(): new_game_plus_requested.emit(), 15))
-	confirm.add_child(Style.button("Not yet", func(): confirm.hide(), 15))
-	confirm.hide()
-	box.add_child(Style.button("Begin New Game+", func(): confirm.show(), 16))
+	var confirm := Confirm.new()
+	confirm.vertical = false
+	confirm.add_theme_constant_override("separation", 8)
+	confirm.setup(Style.label("Start over the map?", 14, Style.BAD),
+		Style.button("Begin", func(): pass, 15), Style.button("Not yet", func(): pass, 15))
+	confirm.confirmed.connect(func(): new_game_plus_requested.emit())
+	var begin := Style.button("Begin New Game+", func(): pass, 16)
+	begin.pressed.connect(func(): confirm.ask(begin))
+	box.add_child(begin)
 	box.add_child(confirm)
 	return box
 
