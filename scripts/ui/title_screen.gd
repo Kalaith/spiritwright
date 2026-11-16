@@ -10,6 +10,7 @@ const Style = preload("res://scripts/ui/style.gd")
 const TitleBackdrop = preload("res://addons/hatchery/ui/title_backdrop.gd")
 const TITLE_ART: Texture2D = preload("res://assets/art/ui/title_screen.png")
 const Confirm = preload("res://addons/hatchery/ui/confirm.gd")
+const CreditsPage = preload("res://addons/hatchery/ui/credits_page.gd")
 
 var has_save: bool = false
 var notice: String = ""
@@ -56,6 +57,7 @@ func _ready() -> void:
 	if not has_save:
 		_new_button.call_deferred("grab_focus")
 	buttons.add_child(Style.button("Settings", func(): settings_requested.emit(), 18))
+	buttons.add_child(Style.button("Credits", func(): CreditsPage.open(self), 18))
 	_confirm = Confirm.new()
 	_confirm.alignment = BoxContainer.ALIGNMENT_CENTER
 	_confirm.add_theme_constant_override("separation", 8)
