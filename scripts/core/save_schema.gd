@@ -7,6 +7,7 @@ const Catalog = preload("res://scripts/core/catalog.gd")
 const Crucible = preload("res://scripts/core/crucible.gd")
 const CrucibleRecord = preload("res://scripts/core/crucible_record.gd")
 const DataRules = preload("res://addons/hatchery/core/data_rules.gd")
+const Migrations = preload("res://addons/hatchery/storage/migrations.gd")
 const VERSION: int = 8
 ## The playthrough record's counters (see Progression.run).
 const RUN_KEYS: Array[String] = ["falls", "losses", "most_golems"]
@@ -28,53 +29,74 @@ const BUILD_CELLS: Array[String] = ["front:1", "back:1", "front:0", "front:2", "
 static func migrate(catalog: Catalog, data: Variant) -> Variant:
 	if not data is Dictionary or not data.get("spirits") is Dictionary:
 		return data
-	if int(data.get("schema", 0)) == 1:
-		for id in data.spirits:
-			if data.spirits[id] is Dictionary:
-				data.spirits[id]["last_allies"] = []
-		data["schema"] = 2
-	if int(data.get("schema", 0)) == 2 and data.get("unlocks") is Dictionary and data.get("team") is Array \
-			and data.get("cleared") is Array:
-		var start: Array = catalog.campaign.start.unlocks.get("materials", [])
-		var granted: Array = start.duplicate()
-		for id in data.cleared:
-			for material in catalog.stages.get(String(id), {}).get("rewards", {}).get("materials", []):
-				granted.append(material)
-		data.unlocks["materials"] = catalog.part_order.materials.filter(func(id): return id in granted)
-		for loadout in data.team:
-			if loadout is Dictionary and not start.is_empty():
-				loadout["material"] = start[0]
-		data["schema"] = 3
-	if int(data.get("schema", 0)) == 3:
-		data["cores"] = 0
-		data["schema"] = 4
-	if int(data.get("schema", 0)) == 4 and data.get("team") is Array:
-		var taken: Array = []
-		for loadout in data.team:
-			if not loadout is Dictionary:
-				continue
-			for cell in BUILD_CELLS:
-				if cell.begins_with(String(loadout.get("row", "")) + ":") and not cell in taken:
-					taken.append(cell)
-					loadout["lane"] = int(cell.get_slice(":", 1))
-					break
-		data["schema"] = 5
-	if int(data.get("schema", 0)) == 5:
-		data["cycle"] = 0
-		var played: bool = int(data.get("battles", 0)) > 0
-		data["run"] = {"falls": 1 if played else 0, "losses": 1 if played else 0,
-			"most_golems": int(catalog.num("team_size")) if played else 0}
-		data["schema"] = 6
-	if int(data.get("schema", 0)) == 6:
-		data["challenges"] = []
-		data["feats"] = []
-		data["schema"] = 7
-	if int(data.get("schema", 0)) == 7:
-		for id in data.spirits:
-			if data.spirits[id] is Dictionary:
-				data.spirits[id]["last_build"] = ""
-		data["crucible"] = CrucibleRecord.empty()
-		data["schema"] = 8
+	var steps: Dictionary = {
+		1: _from_1, 2: _from_2.bind(catalog), 3: _from_3, 4: _from_4,
+		5: _from_5.bind(catalog), 6: _from_6, 7: _from_7,
+	}
+	return Migrations.run(data, steps, VERSION, "schema")
+
+
+static func _from_1(data: Dictionary) -> Variant:
+	for id in data.spirits:
+		if data.spirits[id] is Dictionary:
+			data.spirits[id]["last_allies"] = []
+	return data
+
+
+static func _from_2(data: Dictionary, catalog: Catalog) -> Variant:
+	if not (data.get("unlocks") is Dictionary and data.get("team") is Array and data.get("cleared") is Array):
+		return null
+	var start: Array = catalog.campaign.start.unlocks.get("materials", [])
+	var granted: Array = start.duplicate()
+	for id in data.cleared:
+		for material in catalog.stages.get(String(id), {}).get("rewards", {}).get("materials", []):
+			granted.append(material)
+	data.unlocks["materials"] = catalog.part_order.materials.filter(func(id): return id in granted)
+	for loadout in data.team:
+		if loadout is Dictionary and not start.is_empty():
+			loadout["material"] = start[0]
+	return data
+
+
+static func _from_3(data: Dictionary) -> Variant:
+	data["cores"] = 0
+	return data
+
+
+static func _from_4(data: Dictionary) -> Variant:
+	if not data.get("team") is Array:
+		return null
+	var taken: Array = []
+	for loadout in data.team:
+		if not loadout is Dictionary:
+			continue
+		for cell in BUILD_CELLS:
+			if cell.begins_with(String(loadout.get("row", "")) + ":") and not cell in taken:
+				taken.append(cell)
+				loadout["lane"] = int(cell.get_slice(":", 1))
+				break
+	return data
+
+
+static func _from_5(data: Dictionary, catalog: Catalog) -> Variant:
+	data["cycle"] = 0
+	var played: bool = int(data.get("battles", 0)) > 0
+	data["run"] = {"falls": 1 if played else 0, "losses": 1 if played else 0,
+		"most_golems": int(catalog.num("team_size")) if played else 0}
+	return data
+
+
+static func _from_6(data: Dictionary) -> Variant:
+	data["challenges"] = []
+	data["feats"] = []
+	return data
+
+
+static func _from_7(data: Dictionary) -> Variant:
+	for id in data.spirits:
+		if data.spirits[id] is Dictionary:
+			data.spirits[id]["last_build"] = ""
+	data["crucible"] = CrucibleRecord.empty()
 	return data
 
 
