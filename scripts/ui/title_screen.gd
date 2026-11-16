@@ -7,7 +7,8 @@ signal new_game_requested
 signal settings_requested
 
 const Style = preload("res://scripts/ui/style.gd")
-const TitleBackdrop = preload("res://scripts/ui/title_backdrop.gd")
+const TitleBackdrop = preload("res://addons/hatchery/ui/title_backdrop.gd")
+const TITLE_ART: Texture2D = preload("res://assets/art/ui/title_screen.png")
 
 var has_save: bool = false
 var notice: String = ""
@@ -17,7 +18,7 @@ var _new_button: Button
 
 func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	TitleBackdrop.mount(self)
+	TitleBackdrop.mount(self, TITLE_ART)
 	var center := CenterContainer.new()
 	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	center.anchor_right = 0.46
