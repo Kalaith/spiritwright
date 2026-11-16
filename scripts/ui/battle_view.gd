@@ -19,6 +19,7 @@ const ART_SCALE: float = 0.85
 ## Bosses stand a head taller than everyone else.
 const BOSS_SCALE: float = 1.25
 const SPEEDS: Array[float] = [1.0, 2.0, 4.0]
+const FloatText = preload("res://addons/hatchery/fx/float_text.gd")
 
 var catalog: RefCounted
 var stage: Dictionary = {}
@@ -39,7 +40,7 @@ var _done: bool = false
 ## While skipping, events update state silently instead of spawning floaters.
 var _quiet: bool = false
 var _attack: Dictionary = {}
-var _floaters: Array = []
+var _floaters: FloatText = _make_floaters()
 var _log_lines: Array[String] = []
 var _log_label: Label
 var _pause_button: Button
@@ -158,9 +159,7 @@ func _end() -> void:
 
 
 func _process(delta: float) -> void:
-	for floater in _floaters:
-		floater.t += delta
-	_floaters = _floaters.filter(func(f): return f.t < 1.3)
+	_floaters.step(delta)
 	for unit in units.values():
 		unit.flash = max(0.0, unit.flash - delta * 3.0)
 		if not unit.alive:
@@ -292,10 +291,19 @@ func _say(text: String) -> void:
 func _float(unit: Dictionary, text: String, color: Color) -> void:
 	if _quiet:
 		return
-	var recent: int = _floaters.filter(func(f): return f.unit == unit.id and f.t < 0.6).size()
-	var width: float = ThemeDB.fallback_font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, 20).x
-	var at: Vector2 = _home(unit) + Vector2(-width / 2.0, -176.0 * unit.scale - 22.0 * recent)
-	_floaters.append({"unit": unit.id, "text": text, "pos": at, "color": color, "t": 0.0})
+	var recent: int = _floaters.recent(unit.id, 0.6)
+	_floaters.add(_home(unit) + Vector2(0.0, -176.0 * unit.scale - 22.0 * recent), text, color, unit.id)
+
+
+## Damage and status words: they hold, then fade out over the last 0.77 s.
+static func _make_floaters() -> FloatText:
+	var floaters := FloatText.new()
+	floaters.life = 1.23
+	floaters.fade = 0.77
+	floaters.rise = 26.0
+	floaters.font_size = 20
+	floaters.outline_size = 4
+	return floaters
 
 
 func _facing(unit: Dictionary) -> float:
@@ -334,11 +342,7 @@ func _draw() -> void:
 		draw_circle(from.lerp(to, t), 7.0, color)
 		draw_circle(from.lerp(to, max(0.0, t - 0.08)), 4.0, Color(color.r, color.g, color.b, 0.5))
 	var font: Font = ThemeDB.fallback_font
-	for floater in _floaters:
-		var alpha: float = clampf(1.6 - floater.t * 1.3, 0.0, 1.0)
-		var pos: Vector2 = floater.pos - Vector2(0, floater.t * 26.0)
-		draw_string_outline(font, pos, floater.text, HORIZONTAL_ALIGNMENT_LEFT, -1, 20, 4, Color(0, 0, 0, alpha))
-		draw_string(font, pos, floater.text, HORIZONTAL_ALIGNMENT_LEFT, -1, 20, Color(floater.color, alpha))
+	_floaters.draw(self)
 	draw_set_transform(Vector2.ZERO)
 	if _done:
 		_draw_banner(font)
