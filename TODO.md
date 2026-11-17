@@ -22,7 +22,7 @@ read, and keyboard and controller play. The release blockers are done:
 sound and music, first-run guidance, Quit, credits and version, and the
 exe's icon, details and boot splash.
 
-Review basis (17 November): `sim_checks` runs 26 scenarios with none failing
+Review basis (17 November): `sim_checks` runs 27 scenarios with none failing
 and no leaks at exit, and `-- --report` prints the balance report again.
 The sound has been checked for coverage and rate, not listened to; the
 boot splash is set but has not been seen in an exported build.
@@ -33,10 +33,6 @@ boot splash is set but has not been seen in an exported build.
 
 In priority order.
 
-- [ ] **P5. Defeat teaches.** The result screen lists damage, healing and
-  triggers. On a loss, add one or two lines on why (who fell first, what
-  did the most damage to the team, a status that was never answered) and
-  point at the scouting report.
 - [ ] **P6. Keyboard and controller.** The title says "Mouse or touch to
   play". Only the battle, result and Codex handle keys. Add focus
   navigation on every screen with the toolkit's `ui/focus.gd`, and pad

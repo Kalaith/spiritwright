@@ -14,6 +14,7 @@ const Style = preload("res://scripts/ui/style.gd")
 const CodexText = preload("res://scripts/ui/codex_text.gd")
 const CrucibleLines = preload("res://scripts/ui/crucible_result.gd")
 const Backdrop = preload("res://scripts/ui/battle_backdrop.gd")
+const DefeatLessons = preload("res://scripts/ui/defeat_lessons.gd")
 
 var catalog: RefCounted
 var stage: Dictionary = {}
@@ -63,6 +64,8 @@ func _ready() -> void:
 	heading.add_child(sub)
 	column.add_child(_why_table())
 	column.add_child(Style.wrapped(_insight(), 15, Style.TEXT))
+	if not won:
+		_lessons(column)
 	column.add_child(HSeparator.new())
 	if crucible:
 		CrucibleLines.fill(column, catalog, report)
@@ -176,10 +179,12 @@ func _insight() -> String:
 			best = unit
 	var side: String = "Your" if best.side == 0 else "The enemy's"
 	var text: String = "%s %s did the most damage (%d)." % [side, best.label, int(best.dealt)]
-	if outcome.result == "win":
-		return text
-	var enemy_best: Dictionary = {}
-	for unit in outcome.units:
-		if unit.side == 1 and (enemy_best.is_empty() or unit.dealt > enemy_best.dealt):
-			enemy_best = unit
-	return text + " Consider a build that answers %s: protect what it hits, or reach and remove it first." % enemy_best.label
+	return text
+
+
+## Why the fight was lost (see defeat_lessons.gd), and where to look next.
+func _lessons(column: VBoxContainer) -> void:
+	for line in DefeatLessons.lines(outcome):
+		column.add_child(Style.wrapped("- " + line, 15, Style.GOLD.lerp(Style.TEXT, 0.4)))
+	var scout: String = "the Crucible's scouting" if crucible else "the stage's scouting report on the map"
+	column.add_child(Style.wrapped("Look at %s for their parts and traits, then change a build in the Laboratory: losing costs nothing." % scout, 14))

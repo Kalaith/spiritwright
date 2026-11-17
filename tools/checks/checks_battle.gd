@@ -248,3 +248,20 @@ func check_arsenal():
 	_check("magma heart sets its targets Burning", _has(_duel([["pyra", 8, _loadout("pyra", "strider", "hammer", "pillar", "front", "obsidian")]],
 		[["slag_brute", 8, brute.call()]]), {"type": "status", "unit": "b0", "status": "burn", "cause": "Magma Heart"}))
 	return verdict()
+
+
+## A lost fight says who fell first and who did the most harm.
+func check_defeat_lessons():
+	var DefeatLessons: GDScript = load("res://scripts/ui/defeat_lessons.gd")
+	var progression := _fresh()
+	var stage: Dictionary = catalog.stages["ruins_heart"]
+	var outcome: Dictionary = BattleSim.new().run(catalog, progression.resolved_team(), progression.enemy_team(stage), 3)
+	_check("a fresh team loses at the Heart of the Roots", outcome.result != "win", outcome.result)
+	var lines: Array = DefeatLessons.lines(outcome)
+	var fallen: Array = outcome.events.filter(func(e): return e.type == "death" and e.unit.begins_with("a"))
+	_check("the first to fall is named", not fallen.is_empty() and not lines.is_empty()
+		and String(lines[0]).begins_with(outcome.units.filter(func(u): return u.id == fallen[0].unit)[0].label))
+	_check("the worst harm is told", lines.any(func(l): return String(l).contains("damage your golems took")))
+	for line in lines:
+		_check("lessons are ASCII", String(line).to_ascii_buffer().get_string_from_ascii() == line)
+	return verdict()

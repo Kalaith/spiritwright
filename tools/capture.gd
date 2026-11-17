@@ -8,6 +8,8 @@ extends "res://addons/hatchery/testing/capture_runner.gd"
 const Challenges = preload("res://scripts/core/challenges.gd")
 const Expect = preload("res://addons/hatchery/testing/expect.gd")
 const GameSettings = preload("res://scripts/ui/game_settings.gd")
+const Progression = preload("res://scripts/core/progression.gd")
+const BattleSim = preload("res://scripts/sim/battle_sim.gd")
 
 var main: Control
 
@@ -22,6 +24,22 @@ func tour() -> void:
 	main.settings.store.values.muted = true
 	# First-visit tips have their own shots at the end (_guidance).
 	main.settings.store.values.show_tips = false
+	# A defeat explains itself: a fresh team against the Heart of the Roots.
+	var fresh := Progression.new(main.catalog)
+	fresh.save_enabled = false
+	fresh.new_game()
+	var heart: Dictionary = main.catalog.stages["ruins_heart"]
+	var lost: Dictionary = BattleSim.new().run(main.catalog, fresh.resolved_team(), fresh.enemy_team(heart), 3)
+	# Shown from the fresh laboratory's own report, apart from the tour's save.
+	var result: Control = main.ResultScreen.new()
+	result.catalog = main.catalog
+	result.stage = heart
+	result.outcome = lost
+	result.report = fresh.apply_battle(heart, lost.result, lost.units)
+	result.progression_challenges = fresh.challenges
+	main._swap(result, main.show_map, "ruins")
+	await frames(10)
+	await shot("41_defeat_result")
 	main.settings.apply_all()
 	await shot("01_title")
 	main._new_game()
