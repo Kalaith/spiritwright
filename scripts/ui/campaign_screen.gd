@@ -25,6 +25,7 @@ var selected: String = ""
 var _map: Control
 var _map_holder: HBoxContainer
 var _details: VBoxContainer
+var _actions: HBoxContainer
 var _region_index: int = 0
 var _region_name: Label
 var _region_text: Label
@@ -76,12 +77,22 @@ func _ready() -> void:
 	var side := Style.panel(14)
 	side.custom_minimum_size.x = 410
 	body.add_child(side)
+	var side_column := Style.vbox(10)
+	side.add_child(side_column)
 	var scroll := ScrollContainer.new()
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	side.add_child(scroll)
+	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	side_column.add_child(scroll)
 	_details = Style.vbox(8)
 	_details.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	scroll.add_child(_details)
+	# Pinned under the scouting report, so Fight! never needs a scroll to reach.
+	_actions = Style.hbox(10)
+	_actions.add_child(_lab_button())
+	var fight := Style.button("Fight!", func(): fight_requested.emit(selected), 20)
+	fight.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_actions.add_child(fight)
+	side_column.add_child(_actions)
 	if selected.is_empty() or progression.stage_state(selected) == "locked":
 		selected = _furthest_open(catalog.stages.keys())
 	_show_region(int(catalog.stage_region[selected]))
@@ -195,12 +206,6 @@ func _select(stage_id: String) -> void:
 		_details.add_child(Style.label("Challenges  %d of %d  (any win counts)" % [done, challenges.size()], 17, Style.MUTED))
 		for entry in challenges:
 			_details.add_child(_challenge_row(entry))
-	var buttons := Style.hbox(10)
-	buttons.add_child(_lab_button())
-	var fight := Style.button("Fight!", func(): fight_requested.emit(selected), 20)
-	fight.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	buttons.add_child(fight)
-	_details.add_child(buttons)
 	_details.add_child(Style.wrapped(_team_line(), 13))
 	if progression.can_build():
 		_details.add_child(Style.wrapped("A golem core waits in the laboratory: build another golem before you set out.", 13, Style.GOLD))
