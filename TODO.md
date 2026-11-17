@@ -46,6 +46,41 @@ amber Fight!, and a tap opens what an enemy or a reward does.
 
 ---
 
+## Screen fit follow-ups
+
+`scripts/ui/screen_fit.gd` (commit `4a335a1`) gives a real 1920x1080 layout
+on a 1080p screen, one layout unit per pixel between 1280x720 and 1920x1080,
+a scaled-up layout past that and a shrunk one below. Reviewed 18 November;
+these are the gaps it leaves.
+
+- [ ] `campaign_screen.gd` decides `wide` (side panel 500 vs 410, portraits
+  66 vs 52) once, when the screen is built. Toggling full screen or resizing
+  the window keeps the old widths until the screen is rebuilt. Follow
+  `resized` the way `crucible_screen.gd` already does.
+- [ ] Only the map has been captured at 1920x1080. Shoot the title,
+  laboratory, battle, codex, crucible, result, settings and How to play at
+  1920x1080, 1600x900 and 1280x720 (`tools/capture.gd` covers only 1280x720
+  and the Deck's 1280x800), look for panels left skinny in the middle of a
+  wide layout, and keep the captures in `docs/verification/`.
+- [ ] `tips.gd` `place()` falls back to a 1280x720 area when its host has no
+  size yet; use `get_viewport_rect().size` so an early tip lands right on a
+  1920 layout.
+- [ ] With no window override, a windowed start asks for a 1920x1080
+  window, which on a 1080p monitor runs under the taskbar and off the top.
+  Check it on Windows, and set an override (1600x900, as bound_god and
+  dreamspire do) or start maximized if it overflows.
+- [ ] High-density screens: the fit reads `window.size` in physical pixels
+  and ignores `DisplayServer.screen_get_scale()`, so a 150% laptop or a
+  high-DPI browser tab can get small text. moonlit_burrow already divides
+  by it; check the web build on a scaled display and fold it in if needed.
+- [ ] Switch to the toolkit's `settings/screen_fit.gd` (toolkit commit
+  `8e74080`) and delete `scripts/ui/screen_fit.gd`: `main.gd` preloads
+  `res://addons/hatchery/settings/screen_fit.gd` instead, which also fixes
+  the high-density item above, and `campaign_screen.gd` can use
+  `ScreenFit.is_wide(self)` for its 1700 threshold.
+
+---
+
 ## Next steps after release
 
 - [ ] Resonance between a spirit and a vessel it has worn (GDD section 4).
