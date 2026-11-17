@@ -207,6 +207,9 @@ func _lab_label(ci: Control) -> void:
 
 ## The built golems in a short file, the leader in front; they bob as they walk.
 func _party(ci: Control) -> void:
+	# Drawn before the first frame has placed the party: nothing to show yet.
+	if _party_pos == Vector2.INF:
+		return
 	for i in range(party_looks.size() - 1, -1, -1):
 		var at: Vector2 = _party_pos + Vector2(-30.0 * i, -7.0 * i)
 		if _walking:
