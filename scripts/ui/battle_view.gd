@@ -52,6 +52,11 @@ var _done: bool = false
 ## Set once the player has moved on, so Continue and Enter together (or a
 ## double press) never hand the result over twice.
 var _left: bool = false
+## Seconds the finished field stays up before the result is shown on its own.
+const AUTO_LEAVE_SECONDS := 1.0
+var _leave_in: float = AUTO_LEAVE_SECONDS
+## A tip is open over the view; the replay, and the walk to the result, wait.
+var _held: bool = false
 ## While skipping, events update state silently instead of spawning floaters.
 var _quiet: bool = false
 var _attack: Dictionary = {}
@@ -173,6 +178,7 @@ func _leave() -> void:
 
 ## Holds the replay still (a tip is open over it) or lets it run again.
 func hold(on: bool) -> void:
+	_held = on
 	if _paused != on and not _done:
 		_toggle_pause()
 
@@ -224,6 +230,10 @@ func _process(delta: float) -> void:
 			unit.alpha = max(0.25, unit.alpha - delta * 1.5)
 	if not _done and not _paused:
 		_advance(delta * SPEEDS[_speed_index])
+	elif _done and not _left and not _held:
+		_leave_in -= delta
+		if _leave_in <= 0.0:
+			_leave()
 	shake.step(delta)
 	for layer in _scenery:
 		layer.position = shake.offset
