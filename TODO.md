@@ -17,24 +17,17 @@ The content is there: 28 spirits with portraits and journals, 4 frames, 11
 arms, 6 legs, 16 sigils, 8 materials, five regions and 30 stages, 60
 challenges, masteries, feats, New Game+, the Crucible with two tiers, the
 Codex, settings, ambience and safe saves. What separates it from a store
-build is feel and first contact: it is nearly silent, it explains nothing
-to a new player, and it is mouse-only.
+build is feel: battle staging and readability, the laboratory's first
+read, and keyboard and controller play. The release blockers are done:
+sound and music, first-run guidance, Quit, credits and version, and the
+exe's icon, details and boot splash.
 
-Review basis (17 November): `sim_checks` runs 23 scenarios with none failing
+Review basis (17 November): `sim_checks` runs 26 scenarios with none failing
 and no leaks at exit, and `-- --report` prints the balance report again.
-
-Order of work: R (blocks a store build), then P (the polish players will
-feel).
+The sound has been checked for coverage and rate, not listened to; the
+boot splash is set but has not been seen in an exported build.
 
 ---
-
-## R. Release blockers
-
-- [ ] **R5. Icon and boot splash.** The Windows preset has
-  `application/modify_resources=false`, so the exe carries Godot's icon
-  and no product details. Set the preset's icon from `assets/icon.svg`,
-  company, product, version and copyright, and add a boot splash from the
-  title art in place of the engine default.
 
 ## P. Polish players will feel
 
