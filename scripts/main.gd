@@ -24,6 +24,7 @@ const AmbienceBeds = preload("res://scripts/ui/ambience_beds.gd")
 const GameAudio = preload("res://scripts/ui/game_audio.gd")
 const HowToPlay = preload("res://scripts/ui/how_to_play.gd")
 const Tips = preload("res://scripts/ui/tips.gd")
+const ScreenFit = preload("res://scripts/ui/screen_fit.gd")
 const Focus = preload("res://addons/hatchery/ui/focus.gd")
 
 var catalog := Catalog.new()
@@ -48,6 +49,7 @@ var settings_page: Control:
 
 
 func _ready() -> void:
+	ScreenFit.watch(get_tree().root)
 	screens.auto_focus = false
 	theme = Style.make_theme()
 	settings = GameSettings.new(get_tree())
