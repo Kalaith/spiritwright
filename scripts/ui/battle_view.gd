@@ -49,6 +49,9 @@ var _impact_done: bool = true
 var _speed_index: int = 0
 var _paused: bool = false
 var _done: bool = false
+## Set once the player has moved on, so Continue and Enter together (or a
+## double press) never hand the result over twice.
+var _left: bool = false
 ## While skipping, events update state silently instead of spawning floaters.
 var _quiet: bool = false
 var _attack: Dictionary = {}
@@ -120,7 +123,7 @@ func _build_ui() -> void:
 	_speed_button.tooltip_text = "F, or the right bumper"
 	_skip_button = Style.button("Skip to end", _skip)
 	_skip_button.tooltip_text = "S, or X on a gamepad"
-	_continue_button = Style.button("Continue", func(): finished.emit(), 20)
+	_continue_button = Style.button("Continue", _leave, 20)
 	_continue_button.hide()
 	var settings_button := Style.button("Settings", func(): settings_requested.emit())
 	for node in [_pause_button, _speed_button, _skip_button, _continue_button, settings_button]:
@@ -140,7 +143,9 @@ func _build_ui() -> void:
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("ui_accept") and _done:
-		finished.emit()
+		_leave()
+		get_viewport().set_input_as_handled()
+		return
 	elif _done:
 		return
 	elif event.is_action_pressed("ui_select"):
@@ -157,6 +162,13 @@ func _unhandled_input(event: InputEvent) -> void:
 func _toggle_pause() -> void:
 	_paused = not _paused
 	_pause_button.text = "Play" if _paused else "Pause"
+
+
+func _leave() -> void:
+	if _left:
+		return
+	_left = true
+	finished.emit()
 
 
 ## Holds the replay still (a tip is open over it) or lets it run again.
@@ -191,6 +203,8 @@ func _end() -> void:
 	if _done:
 		return
 	_done = true
+	# The last blow has landed: nobody is acting any more.
+	_attack = {}
 	if sounds != null:
 		sounds.cue("victory" if outcome.result == "win" else "defeat")
 	_pause_button.hide()
