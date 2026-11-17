@@ -49,7 +49,9 @@ func check_every_place_has_a_bed():
 		for layer in layers:
 			var stream: AudioStreamWAV = layer.stream
 			_check("%s layers loop" % place, stream != null and stream.loop_mode == AudioStreamWAV.LOOP_FORWARD)
-			_check("%s layers sit under the mix" % place, float(layer.db) < -10.0)
+			# The beds carry the scene, so they may sit up to full level, but never
+			# above it, and never so low they are lost under the effects.
+			_check("%s layers stay within the bed range" % place, float(layer.db) <= 0.0 and float(layer.db) >= -20.0)
 	_check("a bed is made once", AmbienceBeds.layers("ruins") == AmbienceBeds.layers("ruins"))
 	_check("an unknown place falls back to the workshop", AmbienceBeds.layers("nowhere") == AmbienceBeds.layers("workshop"))
 	return verdict()

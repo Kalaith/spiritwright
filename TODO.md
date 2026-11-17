@@ -2,8 +2,8 @@
 
 Updated 16 November 2026. Only outstanding work an agent can do alone belongs
 here: bug fixes, required improvements and next steps. This list is a plan,
-not a record: what is built is described in the [README](../README.md), and
-intent in [GAME_DESIGN](GAME_DESIGN.md).
+not a record: what is built is described in the [README](README.md), and
+intent in [GAME_DESIGN](docs/GAME_DESIGN.md).
 
 Left out on purpose because they need the owner: playing the shipped build
 with sound on, the save-folder and controller decisions, GodotSteam (a
@@ -20,10 +20,8 @@ Codex, settings, ambience and safe saves. What separates it from a store
 build is feel and first contact: it is nearly silent, it explains nothing
 to a new player, and it is mouse-only.
 
-Review basis (16 November): `sim_checks` ran 23 scenarios and 1 still fails
-(R1); the headless editor import is clean. Nothing has been built since the
-10 November review, so every item below is as it was then. Nothing was
-looked at, heard or played today.
+Review basis (17 November): `sim_checks` runs 23 scenarios with none failing
+and no leaks at exit, and `-- --report` prints the balance report again.
 
 Order of work: R (blocks a store build), then P (the polish players will
 feel).
@@ -32,14 +30,6 @@ feel).
 
 ## R. Release blockers
 
-- [ ] **R1. One check fails, and it hides the balance report.**
-  `check_every_place_has_a_bed` requires every ambience layer under
-  -10 dB, but the beds were made louder on purpose (e07e64b; they now sit
-  between -16 and 0 dB in `ambience_beds.gd`). Bring the check in line
-  with the intended levels. While it fails, `-- --report` prints no
-  report, so run the report afterwards and note the stage win rates here.
-  The run also leaks 9 ObjectDB instances and 2 resources at exit; find
-  what holds them (a settings store held its file in The Last Hearth).
 - [ ] **R2. Sound effects and music.** The only audio is the background bed
   of each place. Battles, menus and rewards make no sound. Add, with the
   toolkit's `audio/synth.gd` and `audio/voice_pool.gd`: hits by attack
@@ -100,9 +90,14 @@ In priority order.
   navigation on every screen with the toolkit's `ui/focus.gd`, and pad
   bindings with `input/pad_bindings.gd`; check 1280x800 for the Deck by
   capture.
-- [ ] **P7. Balance from the reports, after R1.** Read the campaign and
-  Crucible reports and change numbers only where a stage's win rate for
-  random legal builds is far out of line with its neighbours.
+- [ ] **P7. Balance from the reports.** Change numbers only where a stage's
+  win rate for random legal builds is far out of line with its neighbours.
+  The 17 November report: Ruins 72, 61, 42, 43, 36, 23%; Fen 46, 42, 11.5,
+  8.5, 23, 8.5%; Steppe 11, 13.5, 8.5, 13, 8, 6%; Frostspine 19, 31.5, 24,
+  26.5, 26, 21%; Storm Crown 34, 38.5, 30.5, 5.5, 22.5, 21.5%. Howling
+  Ridge (5.5% between 30.5 and 22.5) is the clear outlier; Mirror Pool and
+  Glimmer Shards drop hard after Stilt Hamlet. Crucible Adept ranges from
+  7% (Drowned Choir v1, Sovereigns' Echo) to 76% (Unbroken Wall v0).
 - [ ] **P8. Tidy the docs.** The README's first line points at
   `Spiritwright_Game_Design.md` (now `docs/GAME_DESIGN.md`) and calls the
   build a vertical slice. `data/spirits.json` is 744 lines (limit 800):
