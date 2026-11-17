@@ -92,6 +92,47 @@ static func button(text: String, callback: Callable, size: int = 16) -> Button:
 	return node
 
 
+## The one action a screen is for: an amber plate with dark letters.
+static func primary_button(text: String, callback: Callable, size: int = 22) -> Button:
+	var node := button(text, callback, size)
+	var fill: Color = Color("e0a940")
+	node.add_theme_stylebox_override("normal", box(fill, fill.lightened(0.25), 8, 14))
+	node.add_theme_stylebox_override("hover", box(fill.lightened(0.15), Color("fff1c8"), 8, 14))
+	node.add_theme_stylebox_override("pressed", box(fill.darkened(0.15), Color("fff1c8"), 8, 14))
+	var focus: StyleBoxFlat = box(Color(0, 0, 0, 0), Color.WHITE, 8, 14)
+	focus.set_border_width_all(2)
+	node.add_theme_stylebox_override("focus", focus)
+	for state in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color"]:
+		node.add_theme_color_override(state, Color("2a1a06"))
+	node.custom_minimum_size.y = 54
+	return node
+
+
+## A quieter button beside a primary one: an outline on the panel.
+static func secondary_button(text: String, callback: Callable, size: int = 15) -> Button:
+	var node := button(text, callback, size)
+	node.add_theme_stylebox_override("normal", box(Color(0, 0, 0, 0), LINE.lightened(0.15), 6, 10))
+	return node
+
+
+## A titled block of the scouting report: a header row with an optional note
+## on the right, over a faint plate. Children go in the returned box.
+static func section(parent: Control, title: String, note: String = "", note_color: Color = MUTED) -> VBoxContainer:
+	var plate := PanelContainer.new()
+	plate.add_theme_stylebox_override("panel", box(Color(PANEL_LIGHT, 0.55), Color(LINE, 0.7), 8, 10))
+	parent.add_child(plate)
+	var column := vbox(6)
+	plate.add_child(column)
+	var header := hbox(8)
+	column.add_child(header)
+	var heading := label(title.to_upper(), 13, GOLD.darkened(0.15))
+	heading.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	header.add_child(heading)
+	if not note.is_empty():
+		header.add_child(label(note, 13, note_color))
+	return column
+
+
 static func panel(margin: int = 12) -> PanelContainer:
 	var node := PanelContainer.new()
 	node.add_theme_stylebox_override("panel", panel_box(margin))

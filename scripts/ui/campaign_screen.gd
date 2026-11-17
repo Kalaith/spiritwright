@@ -1,7 +1,8 @@
 extends Control
 ## Region map (one region at a time, stepped with < and >) plus the selected
-## stage's scouting report: enemy builds, traits
-## and first-clear rewards, so the player can plan a counter in the laboratory.
+## stage's scouting report (stage_brief.gd): enemy builds, traits, rewards and
+## challenges, so the player can plan a counter in the laboratory. The team's
+## portraits, the Laboratory and Fight! stay pinned under the report.
 
 signal laboratory_requested
 signal fight_requested(stage_id: String)
@@ -15,8 +16,8 @@ signal help_requested
 const Style = preload("res://scripts/ui/style.gd")
 const GolemArt = preload("res://scripts/ui/golem_art.gd")
 const CampaignMap = preload("res://scripts/ui/campaign_map.gd")
-const CodexText = preload("res://scripts/ui/codex_text.gd")
-const EnemyCard = preload("res://scripts/ui/enemy_card.gd")
+const StageBrief = preload("res://scripts/ui/stage_brief.gd")
+const TeamStrip = preload("res://scripts/ui/team_strip.gd")
 const Confirm = preload("res://addons/hatchery/ui/confirm.gd")
 
 var catalog: RefCounted
@@ -26,6 +27,7 @@ var _map: Control
 var _map_holder: HBoxContainer
 var _details: VBoxContainer
 var _actions: HBoxContainer
+var _fight: Button
 var _region_index: int = 0
 var _region_name: Label
 var _region_text: Label
@@ -60,7 +62,6 @@ func _ready() -> void:
 	_region_text.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_region_text.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	bar.add_child(_region_text)
-	bar.add_child(_lab_button())
 	if progression.crucible_open():
 		bar.add_child(Style.button("Crucible", func(): crucible_requested.emit()))
 	bar.add_child(Style.button("Codex", func(): codex_requested.emit()))
@@ -75,7 +76,9 @@ func _ready() -> void:
 	_map_holder.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	body.add_child(_map_holder)
 	var side := Style.panel(14)
-	side.custom_minimum_size.x = 410
+	# A 1920-wide layout has room for a wider report; 1280 keeps the old width.
+	var wide: bool = get_viewport_rect().size.x >= 1700.0
+	side.custom_minimum_size.x = 500 if wide else 410
 	body.add_child(side)
 	var side_column := Style.vbox(10)
 	side.add_child(side_column)
@@ -86,12 +89,15 @@ func _ready() -> void:
 	_details = Style.vbox(8)
 	_details.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	scroll.add_child(_details)
-	# Pinned under the scouting report, so Fight! never needs a scroll to reach.
+	# Pinned under the scouting report, so Fight! never needs a scroll to reach,
+	# with the team it sends right above it.
+	side_column.add_child(HSeparator.new())
+	side_column.add_child(TeamStrip.make(catalog, progression, 66.0 if wide else 52.0, func(): laboratory_requested.emit()))
 	_actions = Style.hbox(10)
 	_actions.add_child(_lab_button())
-	var fight := Style.button("Fight!", func(): fight_requested.emit(selected), 20)
-	fight.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_actions.add_child(fight)
+	_fight = Style.primary_button("Fight!", func(): fight_requested.emit(selected), 24 if wide else 22)
+	_fight.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_actions.add_child(_fight)
 	side_column.add_child(_actions)
 	if selected.is_empty() or progression.stage_state(selected) == "locked":
 		selected = _furthest_open(catalog.stages.keys())
@@ -168,76 +174,9 @@ func _select(stage_id: String) -> void:
 	_map.selected = stage_id
 	for child in _details.get_children():
 		child.queue_free()
-	var stage: Dictionary = catalog.stages[stage_id]
-	var state: String = progression.stage_state(stage_id)
-	var heading := Style.hbox(8)
-	heading.add_child(Style.label(stage.name, 24, Style.GOLD))
-	if stage.get("boss", false):
-		heading.add_child(Style.label("BOSS", 14, Style.BAD))
-	if state == "cleared":
-		heading.add_child(Style.label("CLEARED", 14, Style.GOOD))
-	_details.add_child(heading)
-	# On its own line: a boss's heading row is already as wide as the panel.
-	var stage_challenges: Array = stage.get("challenges", [])
-	if not stage_challenges.is_empty():
-		var met: int = stage_challenges.filter(func(c): return c.id in progression.challenges).size()
-		_details.add_child(Style.label("Challenges met %d of %d (listed below the rewards)" % [met, stage_challenges.size()], 14,
-			Style.GOOD if met == stage_challenges.size() else Style.GOLD))
-	_details.add_child(Style.wrapped(stage.text, 15, Style.TEXT))
-	_details.add_child(Style.label("Enemy team", 17, Style.MUTED))
-	for golem in progression.enemy_team(stage):
-		_details.add_child(EnemyCard.make(catalog, golem))
-	var level: int = progression.stage_level(stage)
-	var xp_factor: float = catalog.num("xp.repeat_win" if state == "cleared" else "xp.first_clear")
-	_details.add_child(Style.wrapped("%s %d XP per Lv %d spirit; lower-level spirits earn more, higher-level less." % [
-		"Replay for" if state == "cleared" else "Win for", progression.stage_xp(stage, level, xp_factor), level], 14))
-	var rewards: Array = _new_rewards(stage)
-	if state != "cleared" and rewards.is_empty():
-		_details.add_child(Style.wrapped("No new parts or spirits wait here: this fight is for experience.", 14))
-	elif state != "cleared":
-		_details.add_child(Style.label("First-clear rewards", 17, Style.MUTED))
-		for reward in rewards:
-			var lines: Array = Style.reward_text(catalog, reward[0], reward[1])
-			_details.add_child(Style.wrapped(lines[0], 15, Style.GOLD))
-			_details.add_child(Style.wrapped(lines[1], 13))
-	var challenges: Array = stage.get("challenges", [])
-	if not challenges.is_empty():
-		var done: int = challenges.filter(func(c): return c.id in progression.challenges).size()
-		_details.add_child(Style.label("Challenges  %d of %d  (any win counts)" % [done, challenges.size()], 17, Style.MUTED))
-		for entry in challenges:
-			_details.add_child(_challenge_row(entry))
-	_details.add_child(Style.wrapped(_team_line(), 13))
-	if progression.can_build():
-		_details.add_child(Style.wrapped("A golem core waits in the laboratory: build another golem before you set out.", 13, Style.GOLD))
+	StageBrief.build(_details, catalog, progression, stage_id)
 	if progression.campaign_complete():
 		_details.add_child(_new_game_plus_offer())
-
-
-func _challenge_row(entry: Dictionary) -> Control:
-	var done: bool = entry.id in progression.challenges
-	var box := Style.vbox(0)
-	box.add_child(Style.wrapped(CodexText.challenge_line(entry, done), 14, CodexText.challenge_color(entry, done)))
-	var reward: String = CodexText.reward_line(catalog, entry)
-	if not reward.is_empty():
-		box.add_child(Style.wrapped("    " + reward, 13, Style.MUTED if done else Style.GOLD))
-	return box
-
-
-## [kind, id] pairs a first clear would still give: in New Game+ most parts and
-## spirits are already owned, and cores only fill empty cradles.
-func _new_rewards(stage: Dictionary) -> Array:
-	var rewards: Array = []
-	for kind in stage.get("rewards", {}):
-		if kind == "cores":
-			var room: int = int(catalog.num("team_size")) - progression.team.size() - progression.cores
-			if room > 0:
-				rewards.append([kind, str(min(room, int(stage.rewards.cores)))])
-			continue
-		for id in stage.rewards[kind]:
-			var owned: bool = progression.spirits.has(id) if kind == "spirits" else id in progression.unlocks[kind]
-			if not owned:
-				rewards.append([kind, id])
-	return rewards
 
 
 func _new_game_plus_offer() -> Control:
@@ -260,14 +199,11 @@ func _new_game_plus_offer() -> Control:
 	return box
 
 
-func _team_line() -> String:
-	var names: Array[String] = []
-	for loadout in progression.team:
-		var spirit: Dictionary = catalog.spirit(loadout.spirit)
-		names.append("%s Lv %d" % [spirit.name, progression.spirits[loadout.spirit].level])
-	return "Your golems (%d of %d built): %s" % [progression.team.size(), int(catalog.num("team_size")), ", ".join(names)]
-
-
+## Beside Fight!, quieter; it glows gold while a golem core waits.
 func _lab_button() -> Button:
-	var text: String = "Laboratory (core ready!)" if progression.can_build() else "Laboratory"
-	return Style.button(text, func(): laboratory_requested.emit())
+	var core_ready: bool = progression.can_build()
+	var button: Button = Style.secondary_button("Laboratory" + ("\n(core ready!)" if core_ready else ""), func(): laboratory_requested.emit())
+	if core_ready:
+		button.add_theme_color_override("font_color", Style.GOLD)
+		button.add_theme_stylebox_override("normal", Style.box(Color(Style.GOLD, 0.1), Style.GOLD, 6, 10))
+	return button
