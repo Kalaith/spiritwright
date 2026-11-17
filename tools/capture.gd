@@ -31,6 +31,13 @@ func tour() -> void:
 	main.show_laboratory()
 	await frames(10)
 	await shot("03_laboratory")
+	# The arms dropdown open: each choice shows what it would change.
+	var pickers: Array[Node] = main.screen.find_children("*", "OptionButton", true, false)
+	var arms: OptionButton = pickers[3] as OptionButton
+	arms.show_popup()
+	await frames(6)
+	await shot("03b_laboratory_choices")
+	arms.get_popup().hide()
 	main.start_battle("ruins_gate")
 	for i in range(4):
 		await seconds(1.6)

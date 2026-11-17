@@ -1,7 +1,10 @@
 extends PanelContainer
-## One golem in the laboratory: pick the spirit, where it stands on the board,
-## every part and the material the body is made of, and see the resolved stats
-## with where each number comes from.
+## One golem in the laboratory, named for the spirit inside it: pick the
+## spirit, where it stands on the board, every part and the material the body
+## is made of, and see the resolved stats with where each number comes from.
+## Every choice in a dropdown shows what it would change before it is picked;
+## the card keeps its headline (temperament and reaction) in view and folds
+## the full rules of its parts behind Rules, for every card at once.
 
 signal changed(slot: int, key: String, value: String)
 
@@ -11,21 +14,35 @@ const GolemPreview = preload("res://scripts/ui/golem_preview.gd")
 const SpiritPortrait = preload("res://scripts/ui/spirit_portrait.gd")
 const Catalog = preload("res://scripts/core/catalog.gd")
 const Crucible = preload("res://scripts/core/crucible.gd")
+const Builds = preload("res://scripts/core/builds.gd")
+const RULES_GROUP: StringName = &"slot_card_rules"
+
+## Whether the full rules are unfolded on every card (kept across rebuilds).
+static var show_rules: bool = false
 
 var catalog: RefCounted
 var progression: RefCounted
 var slot: int = 0
+var _rules: VBoxContainer
+var _rules_button: Button
+## The golem as it stands, to compare each dropdown choice against.
+var _golem: Dictionary = {}
 
 
 func _ready() -> void:
 	add_theme_stylebox_override("panel", Style.box(Style.PANEL, Style.LINE, 10, 10))
 	var loadout: Dictionary = progression.team[slot]
 	var golem: Dictionary = progression.resolve_slot(slot)
+	_golem = golem
+	add_to_group(RULES_GROUP)
 	var column := Style.vbox(6)
 	add_child(column)
 	var head := Style.hbox(6)
 	column.add_child(head)
-	var title := Style.label("Golem %d" % (slot + 1), 18, Style.GOLD)
+	var title := Style.label(catalog.spirit(loadout.spirit).name, 18, Style.GOLD)
+	title.tooltip_text = "Golem %d" % (slot + 1)
+	title.mouse_filter = Control.MOUSE_FILTER_PASS
+	title.clip_text = true
 	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	head.add_child(title)
 	head.add_child(_cell_picker(loadout))
@@ -70,22 +87,39 @@ func _ready() -> void:
 		column.get_child(-1).tooltip_text = pref.text
 		column.get_child(-1).mouse_filter = Control.MOUSE_FILTER_PASS
 	var reaction: Dictionary = golem.reaction
-	if not reaction.is_empty():
-		var reacts := Style.wrapped("%s (%s in %s): %s" % [reaction.name, catalog.element_label(golem.element),
-			catalog.part("materials", loadout.material).name, reaction.text], 13, catalog.element_color(golem.element))
-		column.add_child(reacts)
 	var spirit: Dictionary = catalog.spirit(loadout.spirit)
-	var notes: Array[String] = [
+	var notes: Array[String] = []
+	if not reaction.is_empty():
+		var reacts := Style.wrapped("%s (%s in %s)" % [reaction.name, catalog.element_label(golem.element),
+			catalog.part("materials", loadout.material).name], 13, catalog.element_color(golem.element))
+		reacts.tooltip_text = reaction.text
+		reacts.mouse_filter = Control.MOUSE_FILTER_PASS
+		column.add_child(reacts)
+		notes.append("%s: %s" % [reaction.name, reaction.text])
+	notes.append_array([
 		catalog.part("arms", loadout.arms).text,
 		catalog.part("legs", loadout.legs).text,
 		"%s: %s" % [spirit["trait"].name, spirit["trait"].text],
-	]
+	])
 	if golem.awakened:
 		notes.append("%s (awakened): %s" % [spirit.awakening.name, spirit.awakening.text])
 	if not String(loadout.sigil).is_empty():
 		notes.append(catalog.part("sigils", loadout.sigil).text)
+	_rules_button = Style.button("", func(): get_tree().call_group(RULES_GROUP, "set_rules_shown", not show_rules), 13)
+	_rules_button.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	column.add_child(_rules_button)
+	_rules = Style.vbox(4)
+	column.add_child(_rules)
 	for note in notes:
-		column.add_child(Style.wrapped("- " + note, 12))
+		_rules.add_child(Style.wrapped("- " + note, 12))
+	set_rules_shown(show_rules)
+
+
+## Unfolds or folds the full rules (called on every card at once).
+func set_rules_shown(shown: bool) -> void:
+	show_rules = shown
+	_rules.visible = shown
+	_rules_button.text = "Hide rules" if shown else "Rules: attack, legs, trait (%d)" % _rules.get_child_count()
 
 
 ## The six cells of the board; picking one another golem holds swaps the two.
@@ -119,13 +153,36 @@ func _selector(grid: GridContainer, label_text: String, key: String, options: Ar
 	picker.fit_to_longest_item = false
 	picker.clip_text = true
 	for i in range(options.size()):
-		picker.add_item(options[i][1], i)
-		picker.set_item_tooltip(i, options[i][2])
+		var change: String = "" if options[i][0] == current else _change_if(key, String(options[i][0]))
+		picker.add_item(options[i][1] + ("   " + change if not change.is_empty() else ""), i)
+		picker.set_item_tooltip(i, options[i][2] + ("
+Would change: " + change if not change.is_empty() else ""))
 		if options[i][0] == current:
 			picker.select(i)
+	# The button shows the plain name of what is chosen, without a change.
 	picker.tooltip_text = options[max(0, picker.selected)][2]
 	picker.item_selected.connect(func(index: int): changed.emit(slot, key, String(options[index][0])))
 	grid.add_child(picker)
+
+
+## What picking `value` for `key` would do to this golem's stats, e.g.
+## "STR +2  DEF -1", or "" when nothing would change.
+func _change_if(key: String, value: String) -> String:
+	if key == "finish":
+		return ""
+	var loadout: Dictionary = progression.team[slot].duplicate(true)
+	loadout[key] = value
+	var spirit_id: String = String(loadout.spirit)
+	if not progression.spirits.has(spirit_id):
+		return ""
+	var level: int = int(progression.spirits[spirit_id].level)
+	var after: Dictionary = Builds.resolve(catalog, loadout, level, progression.history_of(spirit_id))
+	var parts: Array[String] = []
+	for stat in Catalog.STATS:
+		var gap: int = int(after.stats[stat]) - int(_golem.stats[stat])
+		if gap != 0:
+			parts.append("%s %s%d" % [Style.STAT_LABELS[stat], "+" if gap > 0 else "", gap])
+	return "  ".join(parts)
 
 
 func _spirit_options() -> Array:

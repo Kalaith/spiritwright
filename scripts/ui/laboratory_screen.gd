@@ -38,7 +38,7 @@ func _ready() -> void:
 	var bar := Style.hbox(12)
 	column.add_child(bar)
 	bar.add_child(Style.label("Golem Laboratory", 26, Style.GOLD))
-	_status = Style.wrapped("Hover a stat to see where it comes from. Changes save automatically.", 14)
+	_status = Style.wrapped("Each choice shows what it would change; hover a stat to see where it comes from. Changes save automatically.", 14)
 	if not progression.crucible.run.is_empty():
 		_status.text += " A Crucible run is under way with its team locked: changes here wait for the next run."
 	_status.size_flags_horizontal = Control.SIZE_EXPAND_FILL

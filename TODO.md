@@ -33,12 +33,6 @@ boot splash is set but has not been seen in an exported build.
 
 In priority order.
 
-- [ ] **P3. Laboratory first read.** Each golem card runs past the bottom of
-  the screen at 1280x720 (`03`, `08`, `16`), and changing a part shows
-  nothing until it is chosen. Show the stat change beside each dropdown
-  option or on hover and focus, shorten the always-visible rules text to
-  the build's headline lines with the rest on demand, and let golems be
-  named after their spirit instead of "Golem 1".
 - [ ] **P4. Title and game match.** The painted title and spirit portraits
   set a richer tone than the flat procedural golems and dark panels that
   follow. Carry the title's palette and light into the map, laboratory
