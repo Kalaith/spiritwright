@@ -27,93 +27,22 @@ listened to; the boot splash is set but has not been seen.
 
 ---
 
-## Map screen layout pass (now that the screen fits)
+## Map screen follow-ups
 
-The layout is now 1920x1080 on a 1080p screen, but the map screen still
-looks like it did at 1280x720: the map is drawn at a fixed 860x560 in the
-middle of a much bigger area, and the 410px side panel is one long column of
-text. Goal: someone can read the next fight at a glance, the golems look like
-the team they are, and Fight! is obviously the button to press. Work in this
-order, since each step changes what the next one has room for. Take a
-capture at 1920x1080 and at 1280x720 after each step.
+The map screen pass is done: the map scales to fill the screen, the next
+stage has a glow, a banner and a NEXT flag, the report is in sections with
+reward tiles and challenge tick boxes, the team shows as portraits over an
+amber Fight!, and a tap opens what an enemy or a reward does.
+`tools/capture_map.gd` shoots just the map at 1920x1080 and 1280x720.
 
-1. **Map that reads as a place you can click** (`campaign_map.gd`)
-   - [ ] Scale the authored 860x560 layout to fit the space it has
-     (`_offset`/`_at` get a uniform scale, clamped to about 1.0-1.6), and
-     scale the marker radius, the hit radius in `_place_at`, the name tags
-     and the party in step, so nodes grow with the screen.
-   - [ ] Make the hit area bigger than the drawn marker: radius plus about
-     14px, and clicking a stage's name tag also selects it.
-   - [ ] Three states you can tell apart at a glance: cleared is a muted
-     green with a check and a dimmer name; open is bright gold with the
-     pulse; locked is grey, smaller, with a padlock and faded name, and the
-     trails to it are dotted.
-   - [ ] The selected stage gets a thick gold ring, a soft glow underneath,
-     a raised name banner (a panel behind the text, not a bare tag) and a
-     small "Next" pennant when it is the furthest open stage, so the Mossy
-     Gate stands out on a new game. The hover ring stays a separate, lighter
-     cue.
-
-2. **A side panel in clear sections** (`campaign_screen.gd`; split into
-   small builders such as `stage_brief.gd` to keep the file under 800 lines)
-   - [ ] Widen the panel at 1920 (about 480-520px; keep 410 at 1280).
-   - [ ] Give each section its own panel or header with a divider, in this
-     order: Location (name, BOSS/CLEARED badges, flavour text, recommended
-     level), Enemy team, Rewards, Challenges (optional), Your team. Drop the
-     "listed below the rewards" line under the heading; the section
-     header's count replaces it.
-   - [ ] Fold the XP sentence into a one-line chip in the Rewards header
-     ("+N XP each, Lv L"), with the full sentence in its tooltip.
-   - [ ] Keep enemy cards compact: one row each with element colour, level
-     and role, with full stats in the tooltip.
-
-3. **Fight! as the main action**
-   - [ ] Add a primary variant to `Style.button` (amber/gold fill, dark
-     text, bigger font, taller, brighter on hover and focus) and use it only
-     for Fight!. The team strip (step 4) sits directly above it in the
-     pinned footer.
-   - [ ] Laboratory becomes a secondary outline button, smaller, beside or
-     under Fight!; it keeps its "core ready!" glow. Remove the duplicate
-     Laboratory button from the top bar or the footer, whichever the
-     captures show is less needed.
-   - [ ] Fight! starts with keyboard/gamepad focus when a stage is chosen
-     on the map, so Enter still fights.
-
-4. **The team as portraits** (new `team_strip.gd`, reusing `SpiritPortrait`)
-   - [ ] A row of `team_size` slots (1-6) in the footer above Fight!: each
-     built golem shows its spirit portrait, an element-coloured border and
-     "Lv N"; empty slots are dashed outlines; a slot with a core waiting
-     reads "Build" in gold.
-   - [ ] Tooltips give the spirit, element, vessel and parts; clicking a
-     slot opens the laboratory at that golem.
-   - [ ] Replace `_team_line()` and the "a golem core waits" sentence with
-     this strip.
-
-5. **Rewards that look like loot** (new `reward_tile.gd`)
-   - [ ] One tile per reward: an icon (part drawn with `GolemParts`/
-     `GolemArt` at small size, spirit portrait, a core glyph for cores), a
-     border by kind or tier, the name, and a one-line effect; the full text
-     from `Style.reward_text` goes in the tooltip.
-   - [ ] The data has no rarity. Either derive a tier from the stage's
-     region or level (no save change), or add a `rarity` field to parts and
-     spirits and validate it at startup. Prefer deriving it unless the GDD
-     wants rarity to mean something in play.
-   - [ ] Cleared stages show "Already earned" tiles greyed out, rather than
-     nothing.
-
-6. **Challenges as optional objectives**
-   - [ ] Small cards after Rewards under an "Optional" header: a checkbox
-     icon (empty / ticked), the challenge name, and the reward as a small
-     tile; the rule text and "any win counts" go in the tooltip.
-   - [ ] Completed cards turn green and dim; the header shows "1/2".
-   - [ ] The codex challenge list can reuse the same card.
-
-7. **Wrap-up**
-   - [ ] Check keyboard and gamepad focus order through the new panel
-     (map -> team strip -> Laboratory -> Fight!), and that tooltips have a
-     keyboard way to see them, or that the same facts are in the Codex.
-   - [ ] Run `sim_checks`, update the map and tip captures in
-     `docs/verification`, and check the web build in Chrome at both sizes.
+- [ ] Play the web build in Chrome at both sizes: the new panel has only
+  been seen in desktop captures.
+- [ ] The region subtitle runs under the `>` button when it carries a
+  Crucible title (see `37_tip_map.png`): let it wrap or move the title.
+- [ ] Challenge rewards are still a line of text; make them small reward
+  tiles, and reuse the challenge card in the Codex's challenge list.
+- [ ] The Crucible's scouting report still uses the long enemy cards; move
+  it to the same sections when it is next touched.
 
 ---
 
