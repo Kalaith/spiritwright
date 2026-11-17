@@ -21,6 +21,11 @@ const BOSS_SCALE: float = 1.25
 const SPEEDS: Array[float] = [1.0, 2.0, 4.0]
 const FloatText = preload("res://addons/hatchery/fx/float_text.gd")
 const BattleSounds = preload("res://scripts/ui/battle_sounds.gd")
+## Pixels between stacked floaters over one golem, and how many it keeps.
+const FLOAT_GAP: float = 22.0
+const FLOAT_KEEP: int = 3
+## Name plates of golems outside the current exchange are dimmed to this.
+const QUIET_PLATE: float = 0.55
 
 var catalog: RefCounted
 var stage: Dictionary = {}
@@ -312,12 +317,20 @@ func _say(text: String) -> void:
 	_log_label.text = "\n".join(_log_lines)
 
 
-## Floaters for the same golem stack upward instead of overlapping.
+## A new floater appears at the golem's head and pushes the ones still
+## rising there up a line, so they never overlap and never climb off the
+## screen; only the newest few are kept.
 func _float(unit: Dictionary, text: String, color: Color) -> void:
 	if _quiet:
 		return
-	var recent: int = _floaters.recent(unit.id, 0.6)
-	_floaters.add(_home(unit) + Vector2(0.0, -176.0 * unit.scale - 22.0 * recent), text, color, unit.id)
+	var mine: Array[Dictionary] = []
+	for item in _floaters.items:
+		if item.key == unit.id:
+			item.at = Vector2(item.at) - Vector2(0.0, FLOAT_GAP)
+			mine.append(item)
+	if mine.size() >= FLOAT_KEEP:
+		_floaters.items.erase(mine[0])
+	_floaters.add(_home(unit) + Vector2(0.0, -176.0 * unit.scale), text, color, unit.id)
 
 
 ## Damage and status words: they hold, then fade out over the last 0.77 s.
@@ -357,7 +370,9 @@ func _draw() -> void:
 			draw_arc(at, 50.0 * unit.scale, 0, TAU, 32, Style.GOLD, 2.0, true)
 		GolemArt.draw(self, at, unit.scale, _facing(unit), unit.look, {"flash": unit.flash, "alpha": unit.alpha,
 			"time": Time.get_ticks_msec() / 1000.0 if unit.alive else 0.0})
-		_draw_hud(unit, _home(unit))
+	# Plates go over every golem, so no golem in a lower lane hides one.
+	for unit in order:
+		_draw_hud(unit, _home(unit), _plate_alpha(unit))
 	if not _attack.is_empty() and _attack.range != "melee" and not _impact_done:
 		var t: float = clampf(_beat_time / IMPACT, 0.0, 1.0)
 		var shooter: Dictionary = units[_attack.unit]
@@ -373,23 +388,39 @@ func _draw() -> void:
 		_draw_banner(font)
 
 
-func _draw_hud(unit: Dictionary, feet: Vector2) -> void:
-	var font: Font = ThemeDB.fallback_font
-	# Clear of the tallest head plus its reaction aura, with room for badges.
+## Full for the attacker and its target (and for everyone between blows).
+func _plate_alpha(unit: Dictionary) -> float:
+	if _attack.is_empty() or _done or unit.id == _attack.unit or unit.id == _attack.get("target", ""):
+		return 1.0
+	return QUIET_PLATE
+
+
+## Where a golem's plate sits: clear of its head and reaction aura, but never
+## up over the golem standing in the lane above it.
+func _plate_top(unit: Dictionary, feet: Vector2) -> float:
 	var top: float = feet.y - 120.0 * unit.scale - 30.0
+	for other in units.values():
+		if other.side == unit.side and other.row == unit.row and int(other.lane) == int(unit.lane) - 1:
+			top = maxf(top, _home(other).y + 18.0)
+	return top
+
+
+func _draw_hud(unit: Dictionary, feet: Vector2, alpha: float = 1.0) -> void:
+	var font: Font = ThemeDB.fallback_font
+	var top: float = _plate_top(unit, feet)
 	var bar := Rect2(feet.x - 46, top, 92, 9)
 	var name_text: String = "%s  Lv %d" % [unit.label, unit.level]
 	var width: float = font.get_string_size(name_text, HORIZONTAL_ALIGNMENT_LEFT, -1, 14).x
-	draw_string_outline(font, Vector2(feet.x - width / 2.0, top - 6), name_text, HORIZONTAL_ALIGNMENT_LEFT, -1, 14, 3, Color(0, 0, 0, 0.9))
-	draw_string(font, Vector2(feet.x - width / 2.0, top - 6), name_text, HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Style.TEXT if unit.alive else Style.MUTED)
-	draw_rect(bar.grow(1), Color(0, 0, 0, 0.8))
+	draw_string_outline(font, Vector2(feet.x - width / 2.0, top - 6), name_text, HORIZONTAL_ALIGNMENT_LEFT, -1, 14, 3, _faded(Color(0, 0, 0, 0.9), alpha))
+	draw_string(font, Vector2(feet.x - width / 2.0, top - 6), name_text, HORIZONTAL_ALIGNMENT_LEFT, -1, 14, _faded(Style.TEXT if unit.alive else Style.MUTED, alpha))
+	draw_rect(bar.grow(1), _faded(Color(0, 0, 0, 0.8), alpha))
 	var ratio: float = float(unit.hp) / float(unit.max_hp)
 	var hp_color: Color = Style.ALLY if unit.side == 0 else Style.ENEMY
-	draw_rect(Rect2(bar.position, Vector2(bar.size.x * ratio, bar.size.y)), hp_color)
+	draw_rect(Rect2(bar.position, Vector2(bar.size.x * ratio, bar.size.y)), _faded(hp_color, alpha))
 	if unit.ward > 0:
 		var ward_ratio: float = min(1.0, float(unit.ward) / float(unit.max_hp))
-		draw_rect(Rect2(bar.position + Vector2(0, -4), Vector2(bar.size.x * ward_ratio, 3)), Style.STATUS_COLORS.ward)
-	draw_string(font, Vector2(bar.end.x + 4, bar.end.y), str(unit.hp), HORIZONTAL_ALIGNMENT_LEFT, -1, 12, Style.TEXT)
+		draw_rect(Rect2(bar.position + Vector2(0, -4), Vector2(bar.size.x * ward_ratio, 3)), _faded(Style.STATUS_COLORS.ward, alpha))
+	draw_string(font, Vector2(bar.end.x + 4, bar.end.y), str(unit.hp), HORIZONTAL_ALIGNMENT_LEFT, -1, 12, _faded(Style.TEXT, alpha))
 	var badges: Array = []
 	for status in ["ward", "burn", "soaked", "taunt", "regen", "stun", "weaken", "expose"]:
 		if int(unit[status]) > 0:
@@ -398,9 +429,13 @@ func _draw_hud(unit: Dictionary, feet: Vector2) -> void:
 	for badge in badges:
 		var text_width: float = font.get_string_size(badge[1], HORIZONTAL_ALIGNMENT_LEFT, -1, 11).x
 		var rect := Rect2(x, bar.end.y + 3, text_width + 8, 15)
-		draw_rect(rect, Color(Style.STATUS_COLORS[badge[0]], 0.85))
-		draw_string(font, rect.position + Vector2(4, 12), badge[1], HORIZONTAL_ALIGNMENT_LEFT, -1, 11, Color("101018"))
+		draw_rect(rect, _faded(Color(Style.STATUS_COLORS[badge[0]], 0.85), alpha))
+		draw_string(font, rect.position + Vector2(4, 12), badge[1], HORIZONTAL_ALIGNMENT_LEFT, -1, 11, _faded(Color("101018"), alpha))
 		x += rect.size.x + 3
+
+
+static func _faded(color: Color, alpha: float) -> Color:
+	return Color(color, color.a * alpha)
 
 
 func _draw_banner(font: Font) -> void:

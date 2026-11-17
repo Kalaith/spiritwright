@@ -33,11 +33,6 @@ boot splash is set but has not been seen in an exported build.
 
 In priority order.
 
-- [ ] **P1. Battle readability.** In `04_battle_1` three floaters ("BURN",
-  "RESIST", "BURN") print over each other above one golem. In the 6v6
-  `26_crucible_battle` a lane's name plate and health bar sit on top of
-  the golem in the lane above. Stagger or queue floaters per golem, and
-  give plates their own space or fade the ones not acting.
 - [ ] **P2. Battle staging.** A 1v1 opens on two small golems in a wide empty
   field. Frame the camera on the cells in use, and add hit reactions
   beyond shake: a lunge on attack, a flinch on hurt, a clear fall. The
