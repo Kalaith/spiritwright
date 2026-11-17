@@ -40,6 +40,40 @@ func tour() -> void:
 	main._swap(result, main.show_map, "ruins")
 	await frames(10)
 	await shot("41_defeat_result")
+	await _deck()
+
+
+## The Steam Deck's 1280x800, with keyboard and gamepad focus on the map, and
+## the gamepad buttons on the settings page.
+func _deck() -> void:
+	root.size = Vector2i(1280, 800)
+	# From a fresh laboratory with the Ruins' first stages won: three golems.
+	main._new_game()
+	for id in ["ruins_gate", "ruins_court"]:
+		main.progression.apply_battle(main.catalog.stages[id], "win")
+	while main.progression.build_golem():
+		pass
+	await frames(10)
+	main.selected_stage = "ruins_stair"
+	main.show_map()
+	await seconds(0.8)
+	await shot("42_deck_map")
+	main.open_settings()
+	await frames(6)
+	var tabs: Array[Node] = main.settings_page.find_children("*", "TabContainer", true, false)
+	if not tabs.is_empty():
+		(tabs[0] as TabContainer).current_tab = 1
+	await frames(6)
+	await shot("42_deck_settings_controls")
+	main.close_settings()
+	main.show_laboratory()
+	await frames(10)
+	await shot("42_deck_laboratory")
+	main.start_battle("ruins_stair")
+	await seconds(1.6)
+	await shot("42_deck_battle")
+	root.size = Vector2i(1280, 720)
+	await frames(10)
 	main.settings.apply_all()
 	await shot("01_title")
 	main._new_game()

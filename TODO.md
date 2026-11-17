@@ -33,11 +33,6 @@ boot splash is set but has not been seen in an exported build.
 
 In priority order.
 
-- [ ] **P6. Keyboard and controller.** The title says "Mouse or touch to
-  play". Only the battle, result and Codex handle keys. Add focus
-  navigation on every screen with the toolkit's `ui/focus.gd`, and pad
-  bindings with `input/pad_bindings.gd`; check 1280x800 for the Deck by
-  capture.
 - [ ] **P7. Balance from the reports.** Change numbers only where a stage's
   win rate for random legal builds is far out of line with its neighbours.
   The 17 November report: Ruins 72, 61, 42, 43, 36, 23%; Fen 46, 42, 11.5,

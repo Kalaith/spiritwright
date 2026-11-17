@@ -86,6 +86,8 @@ func _ready() -> void:
 		selected = _furthest_open(catalog.stages.keys())
 	_show_region(int(catalog.stage_region[selected]))
 	_select(selected)
+	# Keys and gamepad start on the map: left and right choose a stage.
+	_map.grab_focus.call_deferred()
 
 
 ## The last open stage of `ids` in campaign order, else the last one not locked,
@@ -145,6 +147,7 @@ func _show_region(index: int) -> void:
 	for stage in region.stages:
 		_map.states[stage.id] = progression.stage_state(stage.id)
 	_map.stage_selected.connect(_select)
+	_map.stage_activated.connect(func(id: String): fight_requested.emit(id))
 	_map.laboratory_selected.connect(func(): laboratory_requested.emit())
 	_map_holder.add_child(_map)
 

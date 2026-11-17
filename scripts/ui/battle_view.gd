@@ -115,8 +115,11 @@ func _build_ui() -> void:
 	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	top.add_child(title)
 	_pause_button = Style.button("Pause", _toggle_pause)
+	_pause_button.tooltip_text = "Space, or Y on a gamepad"
 	_speed_button = Style.button("Speed 1x", _cycle_speed)
+	_speed_button.tooltip_text = "F, or the right bumper"
 	_skip_button = Style.button("Skip to end", _skip)
+	_skip_button.tooltip_text = "S, or X on a gamepad"
 	_continue_button = Style.button("Continue", func(): finished.emit(), 20)
 	_continue_button.hide()
 	var settings_button := Style.button("Settings", func(): settings_requested.emit())
@@ -138,8 +141,17 @@ func _build_ui() -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("ui_accept") and _done:
 		finished.emit()
-	elif event.is_action_pressed("ui_select") and not _done:
+	elif _done:
+		return
+	elif event.is_action_pressed("ui_select"):
 		_toggle_pause()
+	elif event.is_action_pressed("battle_speed"):
+		_cycle_speed()
+	elif event.is_action_pressed("battle_skip"):
+		_skip()
+	else:
+		return
+	get_viewport().set_input_as_handled()
 
 
 func _toggle_pause() -> void:

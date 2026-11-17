@@ -116,10 +116,11 @@ func lines(index: int) -> Array[String]:
 		6:
 			return _reactions()
 	return [
-		"Pause or play: the Pause button, or Space.",
-		"Speed: 1x, 2x and 4x. Skip to end shows the result at once.",
+		"Pause or play: the Pause button, Space, or Y on a gamepad.",
+		"Speed: 1x, 2x and 4x (F, or the right bumper). Skip to end (S, or X) shows the result at once.",
 		"Continue (or Enter) goes on to the result screen: damage dealt and taken, healing, ward given, defeats and triggers for every golem, with a line on what decided the fight.",
-		"Before a fight, the stage's scouting report on the map shows the enemy team, their parts and traits. Esc goes back from any screen.",
+		"Before a fight, the stage's scouting report on the map shows the enemy team, their parts and traits. On the map, left and right choose a stage and Enter (or A) fights it.",
+		"Esc (or B) goes back from any screen; F1 (or Start) opens the settings, where the gamepad buttons can be moved.",
 	]
 
 

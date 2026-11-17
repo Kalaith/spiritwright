@@ -24,6 +24,7 @@ const AmbienceBeds = preload("res://scripts/ui/ambience_beds.gd")
 const GameAudio = preload("res://scripts/ui/game_audio.gd")
 const HowToPlay = preload("res://scripts/ui/how_to_play.gd")
 const Tips = preload("res://scripts/ui/tips.gd")
+const Focus = preload("res://addons/hatchery/ui/focus.gd")
 
 var catalog := Catalog.new()
 var progression: Progression
@@ -66,6 +67,14 @@ func _ready() -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
+	# Start (or F1) opens and closes the settings over any screen.
+	if event.is_action_pressed("open_settings"):
+		if settings_page != null:
+			close_settings()
+		else:
+			open_settings()
+		get_viewport().set_input_as_handled()
+		return
 	screens.handle_back(event)
 
 
@@ -79,6 +88,17 @@ func _swap(next: Control, back: Callable, bed: String = "workshop") -> void:
 	ambience.play_bed(bed, AmbienceBeds.layers(bed))
 	audio.song(_song_for(next))
 	_offer_tips.call_deferred(next)
+	_keep_focus.call_deferred(next)
+
+
+## Keys and gamepads always have something to move from: a screen that did
+## not choose its own first control gets its first focusable one.
+func _keep_focus(next: Control) -> void:
+	if not is_instance_valid(next) or next != screen:
+		return
+	var owner_now: Control = get_viewport().gui_get_focus_owner()
+	if owner_now == null or not next.is_ancestor_of(owner_now):
+		Focus.focus_first(next)
 
 
 ## The first-visit tips of the map, the laboratory and the battle, once the

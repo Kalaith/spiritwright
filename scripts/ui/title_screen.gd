@@ -80,7 +80,7 @@ func _ready() -> void:
 		var note := Style.wrapped(notice, 14, Style.GOLD)
 		note.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		column.add_child(note)
-	var hint := Style.label("Mouse or touch to play. Esc goes back.", 13, Style.MUTED)
+	var hint := Style.label("Mouse, touch, keyboard or gamepad. Esc or B goes back; Start opens the settings.", 13, Style.MUTED)
 	hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	column.add_child(hint)
 	var version := Style.label("v" + str(ProjectSettings.get_setting("application/config/version", "")), 13, Style.MUTED)

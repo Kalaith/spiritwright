@@ -18,6 +18,7 @@ func check_settings_round_trip():
 		_check("default %s is accepted" % key, settings.store.accepts_value(key, GameSettings.DEFAULTS[key]))
 	_check("the default interface size is 100%", is_equal_approx(settings.ui_scale(), 1.0))
 	_check("shake starts on", settings.shake_enabled)
+	_check("every gamepad action has a default button", settings.store.pad.valid(settings.store.pad.defaults()))
 	settings.store.set_value("ui_scale", 1.0)
 	settings.store.set_value("screen_shake", false)
 	settings.store.set_value("ambience", 0.25)

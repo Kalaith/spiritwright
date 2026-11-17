@@ -5,6 +5,8 @@ extends Control
 
 signal stage_selected(stage_id: String)
 signal laboratory_selected
+## Accept pressed on the map with a stage chosen (keyboard or gamepad).
+signal stage_activated(stage_id: String)
 
 const Style = preload("res://scripts/ui/style.gd")
 const GolemArt = preload("res://scripts/ui/golem_art.gd")
@@ -45,7 +47,10 @@ class _Layer extends Control:
 
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_STOP
+	focus_mode = Control.FOCUS_ALL
 	clip_contents = true
+	focus_entered.connect(_live.queue_redraw)
+	focus_exited.connect(_live.queue_redraw)
 	for layer in [_terrain, _live]:
 		layer.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 		layer.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -95,6 +100,16 @@ func _place_at(point: Vector2) -> String:
 
 
 func _gui_input(event: InputEvent) -> void:
+	# Left and right step through the open stages; up and down leave the map.
+	for step in [["ui_left", -1], ["ui_right", 1]]:
+		if event.is_action_pressed(step[0]):
+			_step_stage(step[1])
+			accept_event()
+			return
+	if event.is_action_pressed("ui_accept") and not selected.is_empty():
+		stage_activated.emit(selected)
+		accept_event()
+		return
 	if event is InputEventMouseMotion:
 		var hovered: String = _place_at(event.position)
 		if hovered != _hover:
@@ -110,6 +125,16 @@ func _gui_input(event: InputEvent) -> void:
 			selected = id
 			stage_selected.emit(id)
 			accept_event()
+
+
+func _step_stage(step: int) -> void:
+	var open: Array = stages.filter(func(stage): return states.get(stage.id) != "locked").map(func(stage): return stage.id)
+	if open.is_empty():
+		return
+	var index: int = open.find(selected)
+	index = clampi(index + step, 0, open.size() - 1) if index >= 0 else 0
+	selected = open[index]
+	stage_selected.emit(selected)
 
 
 func _draw_terrain(ci: Control) -> void:
@@ -141,6 +166,8 @@ func _draw_live(ci: Control) -> void:
 	for stage in stages:
 		_marker(ci, stage, _at(stage.map_pos))
 	_party(ci)
+	if has_focus():
+		ci.draw_rect(Rect2(Vector2(2, 2), size - Vector2(4, 4)), Style.GOLD.darkened(0.1), false, 2.0)
 
 
 func _find(id: String) -> Dictionary:

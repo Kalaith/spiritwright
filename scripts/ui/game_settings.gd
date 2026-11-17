@@ -4,7 +4,13 @@ extends "res://addons/hatchery/settings/settings_bundle.gd"
 ## engine whenever one changes. Opens the toolkit's settings page over any
 ## screen.
 
+const PadBindings = preload("res://addons/hatchery/input/pad_bindings.gd")
+
 const AMBIENCE_BUS: String = "Ambience"
+## Gamepad buttons the player can move on the settings page. A (accept), B
+## (back) and Y (pause, the engine's ui_select) stay where they are.
+const PAD_ACTIONS: Dictionary = {"battle_speed": "Battle speed", "battle_skip": "Skip to the end", "open_settings": "Settings"}
+const PAD_FIXED: Array[int] = [JOY_BUTTON_A, JOY_BUTTON_B, JOY_BUTTON_Y]
 const EFFECTS_BUS: String = "Effects"
 const MUSIC_BUS: String = "Music"
 ## The UI size slider runs from 75 % to 125 %; its middle is 100 %.
@@ -37,6 +43,7 @@ var shake_enabled: bool:
 
 func _init(scene_tree: SceneTree, path: String = "user://settings.json") -> void:
 	super(DEFAULTS, scene_tree, {"Master": "master", EFFECTS_BUS: "effects", MUSIC_BUS: "music", AMBIENCE_BUS: "ambience"}, path)
+	store.pad = PadBindings.new(PAD_ACTIONS, PAD_FIXED)
 	engine.scale_min = SCALE_MIN
 	engine.scale_max = SCALE_MAX
 	sections = SECTIONS
