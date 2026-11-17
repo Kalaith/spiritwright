@@ -19,6 +19,7 @@ const CampaignMap = preload("res://scripts/ui/campaign_map.gd")
 const StageBrief = preload("res://scripts/ui/stage_brief.gd")
 const TeamStrip = preload("res://scripts/ui/team_strip.gd")
 const Confirm = preload("res://addons/hatchery/ui/confirm.gd")
+const ScreenFit = preload("res://addons/hatchery/settings/screen_fit.gd")
 
 var catalog: RefCounted
 var progression: RefCounted
@@ -77,7 +78,7 @@ func _ready() -> void:
 	body.add_child(_map_holder)
 	var side := Style.panel(14)
 	# A 1920-wide layout has room for a wider report; 1280 keeps the old width.
-	var wide: bool = get_viewport_rect().size.x >= 1700.0
+	var wide: bool = ScreenFit.is_wide(self)
 	side.custom_minimum_size.x = 500 if wide else 410
 	body.add_child(side)
 	var side_column := Style.vbox(10)
