@@ -45,7 +45,18 @@ static func make(catalog: RefCounted, kind: String, id: String, tier: int, base_
 		title = title.substr(kind_name.length() + 2)
 	info.add_child(Style.label(kind_name.to_upper() + ("  -  already yours" if earned else ""), 11, color))
 	info.add_child(Style.label(title, 16, Style.TEXT if earned else Style.GOLD.lightened(0.2)))
-	info.add_child(Style.wrapped(_first_line(String(lines[1])), 12))
+	var short: String = _first_line(String(lines[1]))
+	var effect := Style.wrapped(short, 12)
+	info.add_child(effect)
+	# Touch has no hover: a click, tap or Accept shows the whole description.
+	if short != String(lines[1]):
+		plate.focus_mode = Control.FOCUS_ALL
+		plate.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+		plate.gui_input.connect(func(event: InputEvent) -> void:
+			var clicked: bool = event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT
+			if clicked or event.is_action_pressed("ui_accept"):
+				effect.text = String(lines[1]) if effect.text == short else short
+				plate.accept_event())
 	return plate
 
 

@@ -34,3 +34,14 @@ func tour() -> void:
 		main.show_map()
 		await seconds(1.0)
 		await shot("map_later_%s" % tag)
+	# An enemy row opened by a click: what its trait does, without hover.
+	var click := InputEventMouseButton.new()
+	click.button_index = MOUSE_BUTTON_LEFT
+	click.pressed = true
+	var cards: Array[Node] = main.screen._details.find_children("*", "PanelContainer", true, false)
+	for card in cards:
+		if card.focus_mode == Control.FOCUS_ALL:
+			card.gui_input.emit(click)
+			break
+	await frames(6)
+	await shot("map_enemy_open_720")
