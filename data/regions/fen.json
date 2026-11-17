@@ -74,10 +74,10 @@
 			"requires": ["fen_stilts"],
 			"seed": 603,
 			"enemies": [
-				{ "spirit": "brine_sprite", "level": 7, "frame": "bulwark", "arms": "shield", "legs": "pillar", "material": "ice", "sigil": "", "row": "front", "lane": 1 },
-				{ "spirit": "spark_newt", "level": 7, "frame": "strider", "arms": "hammer", "legs": "spider", "material": "stone", "sigil": "leech_fang", "row": "front", "lane": 0 },
-				{ "spirit": "brine_sprite", "level": 7, "frame": "conduit", "arms": "cannon", "legs": "pillar", "material": "ice", "sigil": "", "row": "back", "lane": 1 },
-				{ "spirit": "brine_sprite", "level": 6, "frame": "conduit", "arms": "cannon", "legs": "pillar", "material": "crystal", "sigil": "mending", "row": "back", "lane": 0 }
+				{ "spirit": "brine_sprite", "level": 6, "frame": "bulwark", "arms": "shield", "legs": "pillar", "material": "ice", "sigil": "", "row": "front", "lane": 1 },
+				{ "spirit": "spark_newt", "level": 6, "frame": "strider", "arms": "hammer", "legs": "spider", "material": "stone", "sigil": "leech_fang", "row": "front", "lane": 0 },
+				{ "spirit": "brine_sprite", "level": 6, "frame": "conduit", "arms": "cannon", "legs": "pillar", "material": "ice", "sigil": "", "row": "back", "lane": 1 },
+				{ "spirit": "brine_sprite", "level": 5, "frame": "conduit", "arms": "cannon", "legs": "pillar", "material": "crystal", "sigil": "mending", "row": "back", "lane": 0 }
 			],
 			"rewards": { "sigils": ["leech_fang"] },
 			"challenges": [
@@ -94,10 +94,10 @@
 			"requires": ["fen_pool"],
 			"seed": 604,
 			"enemies": [
-				{ "spirit": "reed_sprite", "level": 8, "frame": "bulwark", "arms": "shield", "legs": "pillar", "material": "wood", "sigil": "guard_bell", "row": "front", "lane": 1 },
-				{ "spirit": "spark_newt", "level": 7, "frame": "conduit", "arms": "cannon", "legs": "pillar", "material": "crystal", "sigil": "surge_lens", "row": "back", "lane": 1 },
-				{ "spirit": "spark_newt", "level": 7, "frame": "conduit", "arms": "cannon", "legs": "pillar", "material": "crystal", "sigil": "", "row": "back", "lane": 0 },
-				{ "spirit": "spark_newt", "level": 6, "frame": "strider", "arms": "bow", "legs": "spider", "material": "bronze", "sigil": "", "row": "back", "lane": 2 }
+				{ "spirit": "reed_sprite", "level": 6, "frame": "bulwark", "arms": "shield", "legs": "pillar", "material": "wood", "sigil": "guard_bell", "row": "front", "lane": 1 },
+				{ "spirit": "spark_newt", "level": 6, "frame": "conduit", "arms": "cannon", "legs": "pillar", "material": "crystal", "sigil": "surge_lens", "row": "back", "lane": 1 },
+				{ "spirit": "spark_newt", "level": 6, "frame": "conduit", "arms": "cannon", "legs": "pillar", "material": "crystal", "sigil": "", "row": "back", "lane": 0 },
+				{ "spirit": "spark_newt", "level": 5, "frame": "strider", "arms": "bow", "legs": "spider", "material": "bronze", "sigil": "", "row": "back", "lane": 2 }
 			],
 			"rewards": { "materials": ["crystal"] },
 			"challenges": [

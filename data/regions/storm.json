@@ -102,12 +102,12 @@
 			"requires": ["storm_tower"],
 			"seed": 904,
 			"enemies": [
-				{ "spirit": "storm_hawk", "level": 17, "frame": "strider", "arms": "hammer", "legs": "spider", "material": "bronze", "sigil": "hex_eye", "row": "front", "lane": 1 },
-				{ "spirit": "gale_kite", "level": 17, "frame": "strider", "arms": "hammer", "legs": "pillar", "material": "wood", "sigil": "", "row": "front", "lane": 0 },
-				{ "spirit": "dust_devil", "level": 17, "frame": "conduit", "arms": "cannon", "legs": "pillar", "material": "crystal", "sigil": "surge_lens", "row": "back", "lane": 1 },
-				{ "spirit": "storm_hawk", "level": 16, "frame": "bulwark", "arms": "aegis", "legs": "tower", "material": "stone", "sigil": "", "row": "front", "lane": 2 },
-				{ "spirit": "gale_kite", "level": 16, "frame": "strider", "arms": "bow", "legs": "pillar", "material": "wood", "sigil": "", "row": "back", "lane": 0 },
-				{ "spirit": "dust_devil", "level": 16, "frame": "conduit", "arms": "cannon", "legs": "pillar", "material": "crystal", "sigil": "mending", "row": "back", "lane": 2 }
+				{ "spirit": "storm_hawk", "level": 14, "frame": "strider", "arms": "hammer", "legs": "spider", "material": "bronze", "sigil": "hex_eye", "row": "front", "lane": 1 },
+				{ "spirit": "gale_kite", "level": 14, "frame": "strider", "arms": "hammer", "legs": "pillar", "material": "wood", "sigil": "", "row": "front", "lane": 0 },
+				{ "spirit": "dust_devil", "level": 14, "frame": "conduit", "arms": "cannon", "legs": "pillar", "material": "crystal", "sigil": "surge_lens", "row": "back", "lane": 1 },
+				{ "spirit": "storm_hawk", "level": 14, "frame": "bulwark", "arms": "aegis", "legs": "tower", "material": "stone", "sigil": "", "row": "front", "lane": 2 },
+				{ "spirit": "gale_kite", "level": 13, "frame": "strider", "arms": "bow", "legs": "pillar", "material": "wood", "sigil": "", "row": "back", "lane": 0 },
+				{ "spirit": "dust_devil", "level": 13, "frame": "conduit", "arms": "cannon", "legs": "pillar", "material": "crystal", "sigil": "mending", "row": "back", "lane": 2 }
 			],
 			"rewards": { "sigils": ["hex_eye"] },
 			"challenges": [

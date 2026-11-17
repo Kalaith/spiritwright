@@ -33,14 +33,6 @@ boot splash is set but has not been seen in an exported build.
 
 In priority order.
 
-- [ ] **P7. Balance from the reports.** Change numbers only where a stage's
-  win rate for random legal builds is far out of line with its neighbours.
-  The 17 November report: Ruins 72, 61, 42, 43, 36, 23%; Fen 46, 42, 11.5,
-  8.5, 23, 8.5%; Steppe 11, 13.5, 8.5, 13, 8, 6%; Frostspine 19, 31.5, 24,
-  26.5, 26, 21%; Storm Crown 34, 38.5, 30.5, 5.5, 22.5, 21.5%. Howling
-  Ridge (5.5% between 30.5 and 22.5) is the clear outlier; Mirror Pool and
-  Glimmer Shards drop hard after Stilt Hamlet. Crucible Adept ranges from
-  7% (Drowned Choir v1, Sovereigns' Echo) to 76% (Unbroken Wall v0).
 - [ ] **P8. Tidy the docs.** The README's first line points at
   `Spiritwright_Game_Design.md` (now `docs/GAME_DESIGN.md`) and calls the
   build a vertical slice. `data/spirits.json` is 744 lines (limit 800):
