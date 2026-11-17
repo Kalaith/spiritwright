@@ -1,17 +1,24 @@
 extends Control
-## Title: continue, start fresh (asks first when a save would be lost), the
-## settings, and a short primer on what the player is doing.
+## Title: continue, start fresh (asks first when a save would be lost), How
+## to play, the settings, the credits and licences, Quit on desktop builds,
+## and the version in the corner.
 
 signal continue_requested
 signal new_game_requested
 signal settings_requested
 signal help_requested
+signal quit_requested
 
 const Style = preload("res://scripts/ui/style.gd")
 const TitleBackdrop = preload("res://addons/hatchery/ui/title_backdrop.gd")
 const TITLE_ART: Texture2D = preload("res://assets/art/ui/title_screen.png")
 const Confirm = preload("res://addons/hatchery/ui/confirm.gd")
 const CreditsPage = preload("res://addons/hatchery/ui/credits_page.gd")
+## The game's own lines on the credits page, above the engine's notices.
+const CREDIT_LINES: Array[String] = [
+	"A WebHatchery game.",
+	"Every sound effect, ambience bed and song is synthesised by the game as it runs; there are no audio files.",
+]
 
 var has_save: bool = false
 var notice: String = ""
@@ -59,7 +66,9 @@ func _ready() -> void:
 		_new_button.call_deferred("grab_focus")
 	buttons.add_child(Style.button("How to play", func(): help_requested.emit(), 18))
 	buttons.add_child(Style.button("Settings", func(): settings_requested.emit(), 18))
-	buttons.add_child(Style.button("Credits", func(): CreditsPage.open(self), 18))
+	buttons.add_child(Style.button("Credits", func(): CreditsPage.open(self, null, CREDIT_LINES), 18))
+	if can_quit():
+		buttons.add_child(Style.button("Quit", func(): quit_requested.emit(), 18))
 	_confirm = Confirm.new()
 	_confirm.alignment = BoxContainer.ALIGNMENT_CENTER
 	_confirm.add_theme_constant_override("separation", 8)
@@ -74,6 +83,17 @@ func _ready() -> void:
 	var hint := Style.label("Mouse or touch to play. Esc goes back.", 13, Style.MUTED)
 	hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	column.add_child(hint)
+	var version := Style.label("v" + str(ProjectSettings.get_setting("application/config/version", "")), 13, Style.MUTED)
+	version.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_LEFT)
+	version.offset_left = 14
+	version.offset_top = -30
+	version.offset_bottom = -10
+	add_child(version)
+
+
+## A browser tab or a phone closes the game itself; only desktop builds quit.
+static func can_quit() -> bool:
+	return not (OS.has_feature("web") or OS.has_feature("mobile"))
 
 
 func _on_new_game() -> void:

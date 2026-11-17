@@ -144,6 +144,7 @@ func show_title(notice: String = "") -> void:
 	title.continue_requested.connect(_continue)
 	title.new_game_requested.connect(_new_game)
 	title.help_requested.connect(func(): show_how_to_play(true))
+	title.quit_requested.connect(func(): get_tree().quit())
 	_swap(title, Callable(), "ruins")
 
 

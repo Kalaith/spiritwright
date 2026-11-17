@@ -30,10 +30,6 @@ feel).
 
 ## R. Release blockers
 
-- [ ] **R4. Desktop basics on the title.** No Quit button, no credits, no
-  version. Add Quit on desktop builds, a Credits page with the Godot and
-  third-party licence text (required in a shipped build), and a
-  `config/version` shown on the title.
 - [ ] **R5. Icon and boot splash.** The Windows preset has
   `application/modify_resources=false`, so the exe carries Godot's icon
   and no product details. Set the preset's icon from `assets/icon.svg`,
