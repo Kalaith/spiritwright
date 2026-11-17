@@ -1,6 +1,6 @@
 # Spiritwright: agent TODO
 
-Updated 16 November 2026. Only outstanding work an agent can do alone belongs
+Updated 17 November 2026. Only outstanding work an agent can do alone belongs
 here: bug fixes, required improvements and next steps. This list is a plan,
 not a record: what is built is described in the [README](README.md), and
 intent in [GAME_DESIGN](docs/GAME_DESIGN.md).
@@ -13,29 +13,28 @@ stays a free demo.
 
 ## Where it stands
 
-The content is there: 28 spirits with portraits and journals, 4 frames, 11
-arms, 6 legs, 16 sigils, 8 materials, five regions and 30 stages, 60
-challenges, masteries, feats, New Game+, the Crucible with two tiers, the
-Codex, settings, ambience and safe saves. What separates it from a store
-build is feel: battle staging and readability, the laboratory's first
-read, and keyboard and controller play. The release blockers are done:
-sound and music, first-run guidance, Quit, credits and version, and the
-exe's icon, details and boot splash.
+The release blockers and the polish list are done: sound and music,
+first-run guidance and How to play, Quit, credits and version, the exe's
+icon and details, a boot splash, readable and staged battles, a laboratory
+that previews each choice, the title's light through the game, defeats that
+explain themselves, keyboard and gamepad play, and a balance pass.
 
 Review basis (17 November): `sim_checks` runs 27 scenarios with none failing
-and no leaks at exit, and `-- --report` prints the balance report again.
-The sound has been checked for coverage and rate, not listened to; the
-boot splash is set but has not been seen in an exported build.
+and no leaks at exit; the headless editor import is clean; the web build
+was played in Chrome (new game, first Ruins stage, reload and Continue) with
+a clean console. The sound has been checked for coverage and rate, not
+listened to; the boot splash is set but has not been seen.
 
 ---
 
-## P. Polish players will feel
+## Follow-ups
 
-In priority order.
-
-- [ ] **P9. Browser pass.** `.\publish.ps1 -BuildOnly`, serve the web build
-  locally and, in Chrome, play the first Ruins stage, quit and Continue;
-  check the console and that every string is ASCII.
+- [ ] **Sound synthesis on the web.** The web export is single-threaded, so
+  the worker tasks in `game_audio.gd` run on the main thread: the cues and
+  title theme (about 1.5 s) and then the map and battle songs (about 1.3 s)
+  each stall a frame on the title. Render them a few notes per frame there
+  (`music_tracks.gd`'s `Render.step` already allows it) when
+  `OS.has_feature("threads")` is false.
 
 ---
 
