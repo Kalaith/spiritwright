@@ -22,6 +22,8 @@ const GameSettings = preload("res://scripts/ui/game_settings.gd")
 const Ambience = preload("res://addons/hatchery/audio/ambience.gd")
 const AmbienceBeds = preload("res://scripts/ui/ambience_beds.gd")
 const GameAudio = preload("res://scripts/ui/game_audio.gd")
+const HowToPlay = preload("res://scripts/ui/how_to_play.gd")
+const Tips = preload("res://scripts/ui/tips.gd")
 
 var catalog := Catalog.new()
 var progression: Progression
@@ -76,6 +78,25 @@ func _swap(next: Control, back: Callable, bed: String = "workshop") -> void:
 		next.connect("settings_requested", open_settings)
 	ambience.play_bed(bed, AmbienceBeds.layers(bed))
 	audio.song(_song_for(next))
+	_offer_tips.call_deferred(next)
+
+
+## The first-visit tips of the map, the laboratory and the battle, once the
+## screen has its size. A battle holds still while its tip is open.
+func _offer_tips(next: Control) -> void:
+	if not is_instance_valid(next) or next != screen:
+		return
+	var tip_screen: String = ""
+	if next is CampaignScreen:
+		tip_screen = "map"
+	elif next is LaboratoryScreen:
+		tip_screen = "laboratory"
+	elif next is BattleView:
+		tip_screen = "battle"
+	var card: Control = Tips.offer(next, tip_screen, settings)
+	if card != null and next is BattleView:
+		next.hold(true)
+		card.closed.connect(func(): if is_instance_valid(next): next.hold(false))
 
 
 ## The title has its theme, a battle its drums, and every other screen the
@@ -85,7 +106,19 @@ func _song_for(next: Control) -> String:
 		return "title"
 	if next is BattleView:
 		return "battle"
+	if next is HowToPlay:
+		return audio.wanted
 	return "map"
+
+
+## How to play, from the title or the map, and back there.
+func show_how_to_play(from_title: bool = false) -> void:
+	var page := HowToPlay.new()
+	page.catalog = catalog
+	page.back_text = "Title" if from_title else "Map"
+	var back: Callable = show_title if from_title else show_map
+	page.back_requested.connect(back)
+	_swap(page, back)
 
 
 func open_settings() -> void:
@@ -110,6 +143,7 @@ func show_title(notice: String = "") -> void:
 	title.notice = notice
 	title.continue_requested.connect(_continue)
 	title.new_game_requested.connect(_new_game)
+	title.help_requested.connect(func(): show_how_to_play(true))
 	_swap(title, Callable(), "ruins")
 
 
@@ -142,6 +176,9 @@ func show_map(_notice: String = "") -> void:
 	map.title_requested.connect(show_title)
 	map.new_game_plus_requested.connect(_new_game_plus)
 	map.codex_requested.connect(func(): _codex_from(map))
+	map.help_requested.connect(func():
+		selected_stage = map.selected
+		show_how_to_play())
 	map.crucible_requested.connect(func():
 		selected_stage = map.selected
 		show_crucible())

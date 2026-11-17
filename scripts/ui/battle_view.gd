@@ -131,6 +131,12 @@ func _toggle_pause() -> void:
 	_pause_button.text = "Play" if _paused else "Pause"
 
 
+## Holds the replay still (a tip is open over it) or lets it run again.
+func hold(on: bool) -> void:
+	if _paused != on and not _done:
+		_toggle_pause()
+
+
 func _cycle_speed() -> void:
 	_speed_index = (_speed_index + 1) % SPEEDS.size()
 	_speed_button.text = "Speed %dx" % int(SPEEDS[_speed_index])

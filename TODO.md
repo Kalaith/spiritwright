@@ -30,13 +30,6 @@ feel).
 
 ## R. Release blockers
 
-- [ ] **R3. First-run guidance.** There is no tutorial or help. A new player
-  lands on a map, then on a laboratory with five dropdowns and a column
-  of rules text. Add: a guided first visit (one prompt each for the map,
-  the laboratory's spirit and part choices, the formation, and the battle
-  controls), tips seen once and kept in the save or settings, and a How
-  to play page from the title and map covering rows and lanes, aiming,
-  statuses, temperaments and reactions.
 - [ ] **R4. Desktop basics on the title.** No Quit button, no credits, no
   version. Add Quit on desktop builds, a Credits page with the Godot and
   third-party licence text (required in a shipped build), and a

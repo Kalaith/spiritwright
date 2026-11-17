@@ -5,6 +5,7 @@ extends Control
 signal continue_requested
 signal new_game_requested
 signal settings_requested
+signal help_requested
 
 const Style = preload("res://scripts/ui/style.gd")
 const TitleBackdrop = preload("res://addons/hatchery/ui/title_backdrop.gd")
@@ -56,6 +57,7 @@ func _ready() -> void:
 	buttons.add_child(_new_button)
 	if not has_save:
 		_new_button.call_deferred("grab_focus")
+	buttons.add_child(Style.button("How to play", func(): help_requested.emit(), 18))
 	buttons.add_child(Style.button("Settings", func(): settings_requested.emit(), 18))
 	buttons.add_child(Style.button("Credits", func(): CreditsPage.open(self), 18))
 	_confirm = Confirm.new()

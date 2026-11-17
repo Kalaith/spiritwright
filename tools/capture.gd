@@ -20,6 +20,8 @@ func tour() -> void:
 	main.settings.store.save_enabled = false
 	main.settings.store.values = GameSettings.DEFAULTS.duplicate(true)
 	main.settings.store.values.muted = true
+	# First-visit tips have their own shots at the end (_guidance).
+	main.settings.store.values.show_tips = false
 	main.settings.apply_all()
 	await shot("01_title")
 	main._new_game()
@@ -170,6 +172,32 @@ func tour() -> void:
 	await _crucible()
 	await _gallery()
 	await _settings()
+	await _guidance()
+
+
+## The first-visit tips on the map, the laboratory and a battle, and the How
+## to play page.
+func _guidance() -> void:
+	main.settings.store.values.show_tips = true
+	main.settings.store.values.tips_seen = ""
+	main.selected_stage = "ruins_gate"
+	main.show_map()
+	await seconds(1.0)
+	await shot("37_tip_map")
+	main.show_laboratory()
+	await frames(10)
+	await shot("38_tip_laboratory")
+	main.start_battle("ruins_gate")
+	await seconds(1.0)
+	await shot("39_tip_battle")
+	main.show_how_to_play()
+	await frames(10)
+	await shot("40_how_to_play")
+	for index in [2, 4, 6]:
+		main.screen._show(index)
+		await frames(6)
+		await shot("40_how_to_play_%d" % index)
+	main.settings.store.values.show_tips = false
 
 
 ## The Crucible, open now the finale has fallen: scouting both Royales, a run

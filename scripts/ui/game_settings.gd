@@ -13,15 +13,21 @@ const SCALE_MAX: float = 1.25
 const DEFAULTS: Dictionary = {
 	"master": 0.8, "effects": 0.8, "music": 0.6, "ambience": 0.7, "muted": false,
 	"fullscreen": false, "ui_scale": 0.5, "screen_shake": true,
+	"show_tips": true, "tips_seen": "",
 }
+## Kept with the preferences but not on the page: which first-visit tips the
+## player has read (comma-separated ids, see tips.gd).
+const HIDDEN: Array[String] = ["tips_seen"]
 const SECTIONS: Array = [
 	{"title": "Sound", "sliders": ["master", "effects", "music", "ambience"], "toggles": ["muted"]},
 	{"title": "Display", "sliders": ["ui_scale"], "toggles": ["fullscreen", "screen_shake"]},
+	{"title": "Help", "toggles": ["show_tips"]},
 ]
 const WORDS: Dictionary = {
 	"setting_master": "Master volume", "setting_effects": "Sound effects", "setting_music": "Music",
 	"setting_ambience": "Background sound", "setting_muted": "Mute all sound",
 	"setting_fullscreen": "Full screen", "setting_ui_scale": "Interface size", "setting_screen_shake": "Screen shake",
+	"setting_show_tips": "Tips for new players",
 }
 
 var shake_enabled: bool:
@@ -35,4 +41,4 @@ func _init(scene_tree: SceneTree, path: String = "user://settings.json") -> void
 	engine.scale_max = SCALE_MAX
 	sections = SECTIONS
 	words = WORDS
-	panel_size = Vector2(680, 680)
+	panel_size = Vector2(680, 720)

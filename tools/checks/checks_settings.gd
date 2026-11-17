@@ -34,7 +34,9 @@ func check_settings_round_trip():
 	var old := GameSettings.new(tree, path)
 	old.load_and_apply()
 	_check("an older file loads", is_equal_approx(float(old.store.values.master), 0.3) and old.shake_enabled)
-	_check("the page offers every setting", _page_keys() == GameSettings.DEFAULTS.keys().size())
+	_check("the page offers every setting", _page_keys() + GameSettings.HIDDEN.size() == GameSettings.DEFAULTS.keys().size())
+	# Read tips are remembered as a list of ids.
+	_check("tips seen are kept", again.store.set_value("tips_seen", "map_stage,lab_spirit"))
 	settings.store.set_value("ui_scale", GameSettings.DEFAULTS.ui_scale)
 	settings.apply("ui_scale")
 	return verdict()
