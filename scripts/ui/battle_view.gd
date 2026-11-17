@@ -20,6 +20,7 @@ const ART_SCALE: float = 0.85
 const BOSS_SCALE: float = 1.25
 const SPEEDS: Array[float] = [1.0, 2.0, 4.0]
 const FloatText = preload("res://addons/hatchery/fx/float_text.gd")
+const BattleSounds = preload("res://scripts/ui/battle_sounds.gd")
 
 var catalog: RefCounted
 var stage: Dictionary = {}
@@ -28,6 +29,9 @@ var scene: String = "ruins"
 var outcome: Dictionary = {}
 ## Set `shake.enabled` from the player's screen shake setting.
 var shake := Shake.new()
+## The game's audio node (game_audio.gd), or null for a silent replay.
+var sounds: Node = null
+var _sound := BattleSounds.new()
 ## id -> display state; the view never reads the simulation's final numbers.
 var units: Dictionary = {}
 var _beats: Array = []
@@ -150,7 +154,11 @@ func _skip() -> void:
 
 
 func _end() -> void:
+	if _done:
+		return
 	_done = true
+	if sounds != null:
+		sounds.cue("victory" if outcome.result == "win" else "defeat")
 	_pause_button.hide()
 	_speed_button.hide()
 	_skip_button.hide()
@@ -160,6 +168,7 @@ func _end() -> void:
 
 func _process(delta: float) -> void:
 	_floaters.step(delta)
+	_sound.advance(delta)
 	for unit in units.values():
 		unit.flash = max(0.0, unit.flash - delta * 3.0)
 		if not unit.alive:
@@ -228,6 +237,7 @@ func _apply(event: Dictionary) -> void:
 	if not String(event.text).is_empty():
 		_say(event.text)
 	var unit: Variant = units.get(event.get("unit", ""))
+	_play_sound(event, unit)
 	match event.type:
 		"damage":
 			unit.hp = int(event.hp)
@@ -278,6 +288,15 @@ func _apply(event: Dictionary) -> void:
 	# Burn loses a stack each time it deals its turn-start damage, as in the simulation.
 	if event.type == "damage" and event.cause == "burn":
 		unit.burn = max(0, unit.burn - 1)
+
+
+## The event's sound, unless skipping or the moment is already crowded.
+func _play_sound(event: Dictionary, unit: Variant) -> void:
+	if _quiet or sounds == null:
+		return
+	var cue: String = BattleSounds.cue_for(event, _attack, int(unit.max_hp) if unit != null else 0)
+	if _sound.admit(cue):
+		sounds.cue(cue, randf_range(0.94, 1.06))
 
 
 func _say(text: String) -> void:

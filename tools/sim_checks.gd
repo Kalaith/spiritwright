@@ -18,7 +18,7 @@ func modules() -> Array[String]:
 		return ["res://tools/checks/checks_progression.gd"]
 	return ["res://tools/checks/checks_progression.gd", "res://tools/checks/checks_battle.gd",
 		"res://tools/checks/checks_collection.gd", "res://tools/checks/checks_crucible.gd",
-		"res://tools/checks/checks_settings.gd"]
+		"res://tools/checks/checks_settings.gd", "res://tools/checks/checks_sound.gd"]
 
 
 func after_all() -> void:

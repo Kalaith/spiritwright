@@ -29,6 +29,8 @@ var next_name: String = ""
 ## Ids of every challenge met so far, to list the ones still open on this stage.
 var progression_challenges: Array = []
 var save_error: String = ""
+## The game's audio node (game_audio.gd), or null for a silent report.
+var sounds: Node = null
 
 
 func _ready() -> void:
@@ -80,6 +82,25 @@ func _ready() -> void:
 		buttons.add_child(focus)
 	outer.add_child(buttons)
 	focus.call_deferred("grab_focus")
+	_play_rewards()
+
+
+## A chime for what the battle brought, after the battle's sting has rung:
+## an awakening above a spirit joining above any other unlock.
+func _play_rewards() -> void:
+	if sounds == null:
+		return
+	var cue: String = ""
+	var rewards: Array = report.get("rewards", [])
+	if not report.get("challenges", []).is_empty() or not report.get("feats", []).is_empty() 			or not report.get("masteries", []).is_empty() or not report.get("milestones", []).is_empty() or not rewards.is_empty():
+		cue = "unlock"
+	if rewards.any(func(r: Dictionary) -> bool: return r.kind == "spirits"):
+		cue = "join"
+	if report.get("xp", []).any(func(l: Dictionary) -> bool: return bool(l.get("awakened", false))):
+		cue = "awaken"
+	if not cue.is_empty():
+		# Bound to the audio node, which outlives this screen if it closes first.
+		get_tree().create_timer(0.6).timeout.connect(sounds.cue.bind(cue, 1.0))
 
 
 func _subtitle() -> String:

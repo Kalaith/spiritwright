@@ -5,19 +5,22 @@ extends "res://addons/hatchery/settings/settings_bundle.gd"
 ## screen.
 
 const AMBIENCE_BUS: String = "Ambience"
+const EFFECTS_BUS: String = "Effects"
+const MUSIC_BUS: String = "Music"
 ## The UI size slider runs from 75 % to 125 %; its middle is 100 %.
 const SCALE_MIN: float = 0.75
 const SCALE_MAX: float = 1.25
 const DEFAULTS: Dictionary = {
-	"master": 0.8, "ambience": 0.7, "muted": false,
+	"master": 0.8, "effects": 0.8, "music": 0.6, "ambience": 0.7, "muted": false,
 	"fullscreen": false, "ui_scale": 0.5, "screen_shake": true,
 }
 const SECTIONS: Array = [
-	{"title": "Sound", "sliders": ["master", "ambience"], "toggles": ["muted"]},
+	{"title": "Sound", "sliders": ["master", "effects", "music", "ambience"], "toggles": ["muted"]},
 	{"title": "Display", "sliders": ["ui_scale"], "toggles": ["fullscreen", "screen_shake"]},
 ]
 const WORDS: Dictionary = {
-	"setting_master": "Master volume", "setting_ambience": "Background sound", "setting_muted": "Mute all sound",
+	"setting_master": "Master volume", "setting_effects": "Sound effects", "setting_music": "Music",
+	"setting_ambience": "Background sound", "setting_muted": "Mute all sound",
 	"setting_fullscreen": "Full screen", "setting_ui_scale": "Interface size", "setting_screen_shake": "Screen shake",
 }
 
@@ -27,9 +30,9 @@ var shake_enabled: bool:
 
 
 func _init(scene_tree: SceneTree, path: String = "user://settings.json") -> void:
-	super(DEFAULTS, scene_tree, {"Master": "master", AMBIENCE_BUS: "ambience"}, path)
+	super(DEFAULTS, scene_tree, {"Master": "master", EFFECTS_BUS: "effects", MUSIC_BUS: "music", AMBIENCE_BUS: "ambience"}, path)
 	engine.scale_min = SCALE_MIN
 	engine.scale_max = SCALE_MAX
 	sections = SECTIONS
 	words = WORDS
-	panel_size = Vector2(680, 600)
+	panel_size = Vector2(680, 680)

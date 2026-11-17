@@ -21,6 +21,7 @@ const SettingsHost = preload("res://addons/hatchery/ui/settings_host.gd")
 const GameSettings = preload("res://scripts/ui/game_settings.gd")
 const Ambience = preload("res://addons/hatchery/audio/ambience.gd")
 const AmbienceBeds = preload("res://scripts/ui/ambience_beds.gd")
+const GameAudio = preload("res://scripts/ui/game_audio.gd")
 
 var catalog := Catalog.new()
 var progression: Progression
@@ -33,6 +34,8 @@ var screen: Control:
 var selected_stage: String = ""
 var settings: GameSettings
 var ambience: Ambience
+## Sound effects, button clicks and the music of each screen.
+var audio: GameAudio
 ## Opens the settings page over the current screen, and gives focus back on close.
 var settings_host: SettingsHost = SettingsHost.new(self) as SettingsHost
 ## The settings page while it is open.
@@ -49,6 +52,8 @@ func _ready() -> void:
 	ambience = Ambience.new()
 	ambience.bus = StringName(GameSettings.AMBIENCE_BUS)
 	add_child(ambience)
+	audio = GameAudio.new()
+	add_child(audio)
 	if not catalog.load_all():
 		var error := Style.wrapped("Spiritwright could not load its data:\n" + "\n".join(catalog.errors), 16, Style.BAD)
 		error.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -70,6 +75,17 @@ func _swap(next: Control, back: Callable, bed: String = "workshop") -> void:
 	if next.has_signal("settings_requested"):
 		next.connect("settings_requested", open_settings)
 	ambience.play_bed(bed, AmbienceBeds.layers(bed))
+	audio.song(_song_for(next))
+
+
+## The title has its theme, a battle its drums, and every other screen the
+## workshop's walking tune.
+func _song_for(next: Control) -> String:
+	if next is TitleScreen:
+		return "title"
+	if next is BattleView:
+		return "battle"
+	return "map"
 
 
 func open_settings() -> void:
@@ -205,6 +221,7 @@ func start_crucible_battle() -> void:
 	view.scene = "crucible"
 	view.outcome = outcome
 	view.shake.enabled = settings.shake_enabled
+	view.sounds = audio
 	view.finished.connect(func(): _show_crucible_result(view.stage, outcome))
 	_swap(view, func(): _show_crucible_result(view.stage, outcome), "crucible")
 
@@ -216,6 +233,7 @@ func _show_crucible_result(stage: Dictionary, outcome: Dictionary) -> void:
 	result.outcome = outcome
 	result.report = progression.apply_crucible(outcome.result)
 	result.crucible = true
+	result.sounds = audio
 	result.scene = "crucible"
 	result.back_text = "Crucible"
 	var run: Dictionary = progression.crucible.run
@@ -241,6 +259,7 @@ func start_battle(stage_id: String) -> void:
 	view.scene = catalog.region_of(stage_id).id
 	view.outcome = outcome
 	view.shake.enabled = settings.shake_enabled
+	view.sounds = audio
 	view.finished.connect(func(): _show_result(stage, outcome))
 	_swap(view, func(): _show_result(stage, outcome), view.scene)
 
@@ -253,6 +272,7 @@ func _show_result(stage: Dictionary, outcome: Dictionary) -> void:
 	result.outcome = outcome
 	result.report = report
 	result.progression_challenges = progression.challenges
+	result.sounds = audio
 	result.scene = catalog.region_of(stage.id).id
 	if not progression.save_game():
 		result.save_error = progression.last_error

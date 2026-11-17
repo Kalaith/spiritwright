@@ -153,7 +153,7 @@ func _attack(unit: Dictionary, target: Dictionary) -> void:
 			_log({"type": "intercept", "unit": guard.id, "protected": target.id},
 				"%s steps in front of %s." % [guard.label, target.label])
 			target = guard
-	_log({"type": "attack", "unit": unit.id, "target": target.id, "range": unit.attack.range},
+	_log({"type": "attack", "unit": unit.id, "target": target.id, "range": unit.attack.range, "kind": unit.attack.kind},
 		"%s attacks %s." % [unit.label, target.label])
 	for strike in range(int(unit.attack.get("strikes", 1))):
 		if not target.alive or not result.is_empty():
@@ -290,6 +290,9 @@ func _fire(unit: Dictionary, trigger: String, context: Dictionary) -> void:
 		if not solo and receivers.is_empty():
 			continue
 		unit.triggers += 1
+		# Silent in the log's text (the effect's own events say what it did);
+		# the replay marks the moment a trait or sigil fires.
+		_log({"type": "trigger", "unit": unit.id, "source": String(effect.source)}, "")
 		if effect.has("cooldown"):
 			unit.cooldowns[i] = int(effect.cooldown)
 		if effect.do == "chain":

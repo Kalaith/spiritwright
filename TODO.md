@@ -30,16 +30,6 @@ feel).
 
 ## R. Release blockers
 
-- [ ] **R2. Sound effects and music.** The only audio is the background bed
-  of each place. Battles, menus and rewards make no sound. Add, with the
-  toolkit's `audio/synth.gd` and `audio/voice_pool.gd`: hits by attack
-  kind, a heavy blow, a golem falling, each status landing (Burn, Soaked,
-  Ward, Stun), a trait or sigil trigger, heals, victory and defeat stings,
-  button and dropdown clicks, a reward unlock, a spirit joining, an
-  awakening. Rate-limit them so 4x speed stays clean. Then a music layer
-  for the title, map and battle, and separate effects and music sliders in
-  `game_settings.gd`. The battle view only replays the event log, so each
-  event kind maps to a sound; add a check that none is unmapped.
 - [ ] **R3. First-run guidance.** There is no tutorial or help. A new player
   lands on a map, then on a laboratory with five dropdowns and a column
   of rules text. Add: a guided first visit (one prompt each for the map,
