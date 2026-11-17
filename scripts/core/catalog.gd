@@ -77,6 +77,8 @@ func load_all() -> bool:
 	errors.clear()
 	balance = JsonIO.read_object("res://data/balance.json", errors, 1)
 	var spirit_data: Dictionary = JsonIO.read_object("res://data/spirits.json", errors, 1)
+	# The wild spirits (enemies, and recruits once found) have their own file.
+	var wild_data: Dictionary = JsonIO.read_object("res://data/spirits_wild.json", errors, 1)
 	var part_data: Dictionary = JsonIO.read_object("res://data/parts.json", errors, 1)
 	campaign = JsonIO.read_object("res://data/campaign.json", errors, 1)
 	crucible = JsonIO.read_object("res://data/crucible.json", errors, 1)
@@ -92,7 +94,7 @@ func load_all() -> bool:
 		_add_spirit(entry, true)
 	# A wild spirit with a temperament can also be recruited; it still fights
 	# the player in its wild form (see Builds.resolve).
-	for entry in spirit_data.get("wild", []):
+	for entry in wild_data.get("wild", []):
 		_add_spirit(entry, entry is Dictionary and entry.has("temperament"))
 	for kind in PART_KINDS:
 		parts[kind] = {}

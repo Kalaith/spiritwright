@@ -2,7 +2,7 @@
 
 Image-generator prompts for a 2D portrait sprite of every collectable spirit (28: the 7 player spirits and the 21 wild spirits, bosses included). The spirit is the character and the golem is only its body, so these show the spirit itself, outside any vessel: a small elemental being, never armour or golem parts.
 
-Ids, names, elements and temperaments come from `data/spirits.json`. If a spirit is added there, add its entry here.
+Ids, names, elements and temperaments come from `data/spirits.json` and `data/spirits_wild.json`. If a spirit is added to either, add its entry here.
 
 ## Image specification
 
