@@ -82,13 +82,15 @@ static func pluck(into: PackedFloat32Array, at: float, hz: float, seconds: float
 
 
 ## A soft held note: slow attack, held, slow release, with a gentle fifth.
+## `first` and `last` (samples into the note) render only part of it, so a
+## long note can be made over several frames.
 static func pad(into: PackedFloat32Array, at: float, hz: float, seconds: float, gain: float = 1.0,
-		wrap: bool = false) -> void:
+		wrap: bool = false, first: int = 0, last: int = -1) -> void:
 	var start: int = int(at * RATE)
 	var count: int = int(seconds * RATE)
 	var step: float = TAU * hz / RATE
 	var ramp: float = minf(0.4, seconds * 0.3)
-	for i in range(count):
+	for i in range(first, count if last < 0 else mini(last, count)):
 		var t: float = float(i) / RATE
 		var envelope: float = minf(t / ramp, 1.0) * minf((seconds - t) / ramp, 1.0)
 		var p: float = step * i

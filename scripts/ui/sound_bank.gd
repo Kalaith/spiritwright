@@ -39,12 +39,21 @@ func register() -> void:
 
 ## Every cue's stream, made the first time it is asked for and kept.
 static func streams() -> Dictionary:
-	if _streams.is_empty():
-		for cue_name in LEVELS:
+	while make_next():
+		pass
+	return _streams
+
+
+## Makes one cue not yet made; false once every cue exists (so a build
+## without threads can spread the work over frames).
+static func make_next() -> bool:
+	for cue_name in LEVELS:
+		if not _streams.has(cue_name):
 			var rng := RandomNumberGenerator.new()
 			rng.seed = hash(cue_name)
 			_streams[cue_name] = build(cue_name, rng)
-	return _streams
+			return true
+	return false
 
 
 static func build(cue_name: String, rng: RandomNumberGenerator) -> AudioStreamWAV:

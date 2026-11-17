@@ -21,6 +21,10 @@ var _ready_to_play: bool = false
 ## before the next batch starts so the two threads never share the cache.
 var _songs_ready: Dictionary = {}
 var _batches: Array = [["title"], ["map", "battle"]]
+## Without threads (the web build) the sounds are made a cue or a few notes
+## per frame instead, so the title never stalls.
+var _threaded: bool = OS.has_feature("threads")
+var _render: RefCounted = null
 
 
 func _ready() -> void:
@@ -31,10 +35,14 @@ func _ready() -> void:
 	music.fade_seconds = 1.6
 	add_child(music)
 	get_tree().node_added.connect(_on_node_added)
-	_task = WorkerThreadPool.add_task(_make_cues_and.bind(_batches[0]), false, "Spiritwright sounds")
+	if _threaded:
+		_task = WorkerThreadPool.add_task(_make_cues_and.bind(_batches[0]), false, "Spiritwright sounds")
 
 
 func _process(_delta: float) -> void:
+	if not _threaded:
+		_make_a_little()
+		return
 	if _task < 0 or not WorkerThreadPool.is_task_completed(_task):
 		return
 	WorkerThreadPool.wait_for_task_completion(_task)
@@ -46,6 +54,29 @@ func _process(_delta: float) -> void:
 		_songs_ready[song_name] = MusicTracks.song_stream(song_name)
 	if not _batches.is_empty():
 		_task = WorkerThreadPool.add_task(_make_songs.bind(_batches[0]), false, "Spiritwright music")
+	if not wanted.is_empty():
+		song(wanted)
+
+
+## One step of making the sounds on the main thread: a cue, else a few
+## notes of the next song.
+func _make_a_little() -> void:
+	if not _ready_to_play:
+		if SoundBank.make_next():
+			return
+		sounds.register()
+		_ready_to_play = true
+	if _batches.is_empty():
+		return
+	if _render == null:
+		_render = MusicTracks.start(_batches[0][0])
+	if not _render.step(2):
+		return
+	_songs_ready[_batches[0][0]] = _render.stream
+	_render = null
+	_batches[0].pop_front()
+	if _batches[0].is_empty():
+		_batches.pop_front()
 	if not wanted.is_empty():
 		song(wanted)
 

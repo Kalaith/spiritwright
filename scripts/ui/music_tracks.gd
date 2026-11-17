@@ -33,6 +33,8 @@ class Render:
 	var rng := RandomNumberGenerator.new()
 	var stream: AudioStreamWAV = null
 	var _next: int = 0
+	## How far into the current pad note rendering has got, in samples.
+	var _pad_done: int = 0
 
 	func _init(song_name: String, song_notes: Array, seconds: float) -> void:
 		song = song_name
@@ -40,14 +42,25 @@ class Render:
 		out = Shapes.buffer(seconds)
 		notes = song_notes
 
-	## Renders up to `count` notes; true once the song is finished.
+	## Renders up to `count` notes (a long pad counts one note per half
+	## second of it); true once the song is finished.
 	func step(count: int = 12) -> bool:
 		if stream != null:
 			return true
-		var last: int = mini(_next + count, notes.size())
-		for i in range(_next, last):
-			_play(notes[i])
-		_next = last
+		var budget: int = count
+		while budget > 0 and _next < notes.size():
+			var note: Array = notes[_next]
+			budget -= 1
+			if String(note[0]) == "pad":
+				var chunk: int = int(0.5 * Shapes.RATE)
+				Shapes.pad(out, note[1], note[2], note[3], note[4], true, _pad_done, _pad_done + chunk)
+				_pad_done += chunk
+				if _pad_done < int(float(note[3]) * Shapes.RATE):
+					continue
+				_pad_done = 0
+			else:
+				_play(note)
+			_next += 1
 		if _next >= notes.size():
 			stream = Shapes.to_stream(out, 0.7, true)
 			notes.clear()
@@ -59,8 +72,6 @@ class Render:
 		var seconds: float = note[3]
 		var gain: float = note[4]
 		match String(note[0]):
-			"pad":
-				Shapes.pad(out, at, hz, seconds, gain, true)
 			"pluck":
 				Shapes.pluck(out, at, hz, seconds, 3.2, gain, true)
 			"bass":

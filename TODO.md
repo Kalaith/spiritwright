@@ -27,17 +27,6 @@ listened to; the boot splash is set but has not been seen.
 
 ---
 
-## Follow-ups
-
-- [ ] **Sound synthesis on the web.** The web export is single-threaded, so
-  the worker tasks in `game_audio.gd` run on the main thread: the cues and
-  title theme (about 1.5 s) and then the map and battle songs (about 1.3 s)
-  each stall a frame on the title. Render them a few notes per frame there
-  (`music_tracks.gd`'s `Render.step` already allows it) when
-  `OS.has_feature("threads")` is false.
-
----
-
 ## Next steps after release
 
 - [ ] Resonance between a spirit and a vessel it has worn (GDD section 4).
