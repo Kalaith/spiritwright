@@ -33,11 +33,6 @@ boot splash is set but has not been seen in an exported build.
 
 In priority order.
 
-- [ ] **P8. Tidy the docs.** The README's first line points at
-  `Spiritwright_Game_Design.md` (now `docs/GAME_DESIGN.md`) and calls the
-  build a vertical slice. `data/spirits.json` is 744 lines (limit 800):
-  split it before adding a spirit. Recapture `docs/verification/` after
-  P1-P4.
 - [ ] **P9. Browser pass.** `.\publish.ps1 -BuildOnly`, serve the web build
   locally and, in Chrome, play the first Ruins stage, quit and Continue;
   check the console and that every string is ASCII.

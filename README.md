@@ -1,8 +1,8 @@
 # Spiritwright
 
-A 2D, browser-playable PvE auto-battler built in Godot 4.7.2. Collect spirits, build golem vessels for them from frames, arms, legs and sigils, arrange a team of up to six on a 3x2 board and watch a deterministic battle decide whether your theory works. Design: `Spiritwright_Game_Design.md`.
+A 2D, browser-playable PvE auto-battler built in Godot 4.7.2. Collect spirits, build golem vessels for them from frames, arms, legs and sigils, arrange a team of up to six on a 3x2 board and watch a deterministic battle decide whether your theory works. Design: [docs/GAME_DESIGN.md](docs/GAME_DESIGN.md); outstanding work: [TODO.md](TODO.md).
 
-## What is in this build (GDD section 10 vertical slice)
+## What is in this build
 
 - **28 collectable spirits**: Pyra (Fire, Brash), Neris (Water, Calm) and Odo (Earth, Stubborn) to start, Briar, Volta and Sefa rescued in the campaign, Vesper from the Crucible, and every one of the 21 wild spirits can be recruited too. Each has its own base stats, growth rates, a trait, a temperament preference and an awakening. A recruitable wild spirit is a `wild` entry with a `title`, `temperament`, `description` and `awakening`; as an enemy it still fights in its wild form (no awakening, no temperament: `Builds.resolve(..., wild = true)`), so recruiting changes no stage's balance. The collection splits roughly 60/30/10 by how hard a spirit is to bring in:
   - **16 found by playing** (59%): the three starters and 13 first-clear stage rewards, about two per region (Rubble Imp, Moss Wisp, Briar in the Ruins; Bog Lurker, Reed Sprite, Volta in the Fen; Ash Hound, Dust Devil, Sefa on the Steppe; Gale Kite, Frost Wisp in the Frostspine; Storm Hawk, Thunder Drake on the Storm Crown).
@@ -36,9 +36,9 @@ A 2D, browser-playable PvE auto-battler built in Godot 4.7.2. Collect spirits, b
 - **Screen shake**: heavy blows and falling golems jolt the battle scene (never the controls) in proportion to the damage, through the toolkit's Shake; the setting turns it off.
 - **Persistent saves** (IndexedDB in the browser, `user://` on desktop) through the toolkit's JsonSave: staged writes, a backup, recovery from it, a damaged or newer save kept rather than overwritten, and the old save kept as `.previous` when a new game starts.
 
-## Prototype answers to the GDD's open questions
+## Answers to the GDD's open questions
 
-| Question | Decision for this slice |
+| Question | Decision |
 | --- | --- |
 | Combat representation | Side view, two teams of up to six, each golem in one of six cells: three lanes (top to bottom) by two rows. |
 | Battle cadence | Timed initiative: gauges fill by SPD each tick; arms set the action cost (Hammer slow, Shield fast). |
@@ -62,12 +62,12 @@ Effect vocabulary (traits, awakenings, sigils, reactions and parts, validated by
 The campaign is all data: `data/campaign.json` holds the start, the feats and the regions in order, and each region (its terrain, stages, challenges and mastery) lives in `data/regions/<id>.json`; `catalog.gd` validates it at startup and refuses to run with a readable error if anything is wrong.
 
 - **A region** is an entry in `regions` (shown in list order): `id`, `name`, `text`, a `laboratory` (`name`, `map_pos`: the start of its trails, and a button into the laboratory) and a `terrain` block: `seed`, hex colours `ground`, `dirt`, `rock`, `wall`, `water`, colour lists `patches` and `canopy`, and layout lists `stream` (points; `[]` for none), `walls` (`[start, end, height]`) and `woods` (`[centre, radius]`).
-- **A stage** goes in its region's `stages`: unique `id`, `name`, `text`, `map_pos`, `landmark`, `requires` (stage ids, from any region), `seed`, 1-6 `enemies` (loadouts with a `level` and a `row` + `lane` 0-2, each in its own cell; any spirit from `spirits.json`), `rewards` (`{}` for XP only), optional `"boss": true` and optional `clear_text` shown on the first win.
+- **A stage** goes in its region's `stages`: unique `id`, `name`, `text`, `map_pos`, `landmark`, `requires` (stage ids, from any region), `seed`, 1-6 `enemies` (loadouts with a `level` and a `row` + `lane` 0-2, each in its own cell; any spirit from `spirits.json` or `spirits_wild.json`), `rewards` (`{}` for XP only), optional `"boss": true` and optional `clear_text` shown on the first win.
 - Map positions are in an 860x560 space; landmarks rise about 110 px above the marker and the name sits below it. Landmarks: `gate`, `court`, `stair`, `cloister`, `vault`, `heart`, `bridge`, `hut`, `tower`, `kiln`, `spire`, `camp`, `monolith`, `peak`.
 - A region opens once any of its stages is reachable, so its first stage should require the previous region's boss. Trails from stages in other regions start at the laboratory.
 - A stage may list `challenges` (see Codex challenges above); `"finale": true` marks the one stage whose fall completes a playthrough. `sim_checks.gd` checks that every playable spirit joins exactly one way and that the collection stays near 60/30/10.
-- New wild spirits go in `spirits.json` `wild` using the effect vocabulary below; give one a `title`, `temperament`, `description` and `awakening` to make it recruitable, and a source (a stage, challenge or feat reward). Run the checks and `-- --report` after adding stages to see the level curve and win rates; the report also lists how often random builds that keep each challenge's composition rules meet it, now and ten levels on (25 for an extreme one).
-- **XP rates** are whole-number percentages: `balance.json` `xp.gain_percent` scales every spirit's XP (80 = 20% less), and an optional `xp_percent` on a spirit in `spirits.json` scales that spirit on top of it (100 when absent).
+- New wild spirits go in `spirits_wild.json` `wild` using the effect vocabulary below; give one a `title`, `temperament`, `description` and `awakening` to make it recruitable, and a source (a stage, challenge or feat reward). Run the checks and `-- --report` after adding stages to see the level curve and win rates; the report also lists how often random builds that keep each challenge's composition rules meet it, now and ten levels on (25 for an extreme one).
+- **XP rates** are whole-number percentages: `balance.json` `xp.gain_percent` scales every spirit's XP (80 = 20% less), and an optional `xp_percent` on a spirit in `spirits.json` or `spirits_wild.json` scales that spirit on top of it (100 when absent).
 
 ## Adding Crucible encounters
 
@@ -81,7 +81,7 @@ The Crucible is all data in `data/crucible.json`, validated by `crucible_rules.g
 ## Layout
 
 ```
-data/                 catalogs: spirits, parts, campaign (+ regions/, one file per region), balance, crucible
+data/                 catalogs: spirits (+ spirits_wild), parts, campaign (+ regions/, one file per region), balance, crucible
 scenes/main.tscn      single scene; scripts/main.gd swaps screens
 scripts/core/         catalog (load + validate), campaign_rules (campaign.json validation), builds (stat resolution, growth),
                       experience (XP and levels), challenges (challenge and feat rules), progression (save state),
