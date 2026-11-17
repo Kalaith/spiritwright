@@ -36,6 +36,7 @@ var sounds: Node = null
 func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	Backdrop.scenery(self, scene, 0.6)
+	Style.Mood.add(self)
 	var center := CenterContainer.new()
 	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(center)

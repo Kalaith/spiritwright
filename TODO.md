@@ -33,11 +33,6 @@ boot splash is set but has not been seen in an exported build.
 
 In priority order.
 
-- [ ] **P4. Title and game match.** The painted title and spirit portraits
-  set a richer tone than the flat procedural golems and dark panels that
-  follow. Carry the title's palette and light into the map, laboratory
-  and battle backdrops (warm rim light, vignette, textured panels) so
-  the step from title to play is smaller.
 - [ ] **P5. Defeat teaches.** The result screen lists damage, healing and
   triggers. On a loss, add one or two lines on why (who fell first, what
   did the most damage to the team, a status that was never answered) and

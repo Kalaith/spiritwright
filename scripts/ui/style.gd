@@ -2,8 +2,12 @@ extends RefCounted
 ## Shared palette, theme and small widget helpers. UI text is ASCII only: the
 ## web build's default font has no arrows, bullets or multiplication signs.
 
-const BG := Color("12111a")
-const PANEL := Color("1d1b28")
+const Mood = preload("res://scripts/ui/mood.gd")
+
+const BG := Color("14111a")
+const PANEL := Color("1f1b26")
+## Panels are edged in a warm line and cast a soft shadow, as on the title.
+const PANEL_EDGE := Color("4a3e4a")
 const PANEL_LIGHT := Color("2a2738")
 const LINE := Color("3b3750")
 const TEXT := Color("ece6f5")
@@ -39,7 +43,7 @@ static func make_theme() -> Theme:
 		theme.set_color("font_hover_color", kind, Color.WHITE)
 		theme.set_color("font_pressed_color", kind, GOLD)
 		theme.set_color("font_disabled_color", kind, Color("6d6680"))
-	theme.set_stylebox("panel", "PanelContainer", box(PANEL, LINE, 10, 12))
+	theme.set_stylebox("panel", "PanelContainer", panel_box(12))
 	theme.set_stylebox("panel", "PopupMenu", box(PANEL, LINE, 6, 6))
 	theme.set_stylebox("panel", "TooltipPanel", box(Color("0d0c13"), GOLD.darkened(0.4), 6, 8))
 	theme.set_color("font_color", "TooltipLabel", TEXT)
@@ -90,8 +94,18 @@ static func button(text: String, callback: Callable, size: int = 16) -> Button:
 
 static func panel(margin: int = 12) -> PanelContainer:
 	var node := PanelContainer.new()
-	node.add_theme_stylebox_override("panel", box(PANEL, LINE, 10, margin))
+	node.add_theme_stylebox_override("panel", panel_box(margin))
 	return node
+
+
+## A panel's face: slightly translucent so the warm light behind shows
+## through, a warm edge, and a soft shadow beneath.
+static func panel_box(margin: int = 12) -> StyleBoxFlat:
+	var style: StyleBoxFlat = box(Color(PANEL, 0.94), PANEL_EDGE, 10, margin)
+	style.shadow_color = Color(0, 0, 0, 0.38)
+	style.shadow_size = 10
+	style.shadow_offset = Vector2(0, 3)
+	return style
 
 
 static func vbox(separation: int = 8) -> VBoxContainer:
@@ -153,7 +167,7 @@ static func backdrop(parent: Control, color: Color = BG) -> void:
 	light.fill_from = Vector2(0.5, 0.3)
 	light.fill_to = Vector2(1.15, 1.1)
 	light.gradient = Gradient.new()
-	light.gradient.set_color(0, Color(color.lightened(0.07), 1.0))
+	light.gradient.set_color(0, Color(color.lerp(Color("3a2a26"), 0.55), 1.0))
 	light.gradient.set_color(1, Color(color.darkened(0.45), 1.0))
 	var glow := TextureRect.new()
 	glow.texture = light
@@ -162,6 +176,7 @@ static func backdrop(parent: Control, color: Color = BG) -> void:
 	glow.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	glow.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	parent.add_child(glow)
+	Mood.add(parent)
 
 
 ## "Spirit: Sefa the Zephra" / "Arms: Spirit Cannon" plus what it does.

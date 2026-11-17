@@ -52,6 +52,8 @@ func _ready() -> void:
 		add_child(layer)
 	_terrain.painter = _draw_terrain
 	_live.painter = _draw_live
+	# The title's lantern light and a vignette over the painted map.
+	Style.Mood.add(self, 0.7, 0.75)
 	resized.connect(_terrain.queue_redraw)
 
 

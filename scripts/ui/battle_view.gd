@@ -71,6 +71,8 @@ func _ready() -> void:
 		layer.show_behind_parent = true
 		add_child(layer)
 		_scenery.append(layer)
+	# The title's warm light and vignette, over the scene and under the golems.
+	Style.Mood.add(self, 0.8, 0.9, true)
 	_build_ui()
 	for unit in outcome.units:
 		units[unit.id] = {
