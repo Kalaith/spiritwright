@@ -21,6 +21,7 @@ const BOSS_SCALE: float = 1.25
 const SPEEDS: Array[float] = [1.0, 2.0, 4.0]
 const FloatText = preload("res://addons/hatchery/fx/float_text.gd")
 const BattleSounds = preload("res://scripts/ui/battle_sounds.gd")
+const BattleStage = preload("res://scripts/ui/battle_stage.gd")
 ## Pixels between stacked floaters over one golem, and how many it keeps.
 const FLOAT_GAP: float = 22.0
 const FLOAT_KEEP: int = 3
@@ -37,6 +38,8 @@ var shake := Shake.new()
 ## The game's audio node (game_audio.gd), or null for a silent replay.
 var sounds: Node = null
 var _sound := BattleSounds.new()
+## The camera on the cells in use, and the bodies' flinches and falls.
+var _stage := BattleStage.new()
 ## id -> display state; the view never reads the simulation's final numbers.
 var units: Dictionary = {}
 var _beats: Array = []
@@ -90,6 +93,12 @@ func _ready() -> void:
 		for event in _beats.pop_front():
 			_apply(event)
 	_say("The golems take their places. %s." % stage.name)
+	_frame()
+	resized.connect(_frame)
+
+
+func _frame() -> void:
+	_stage.frame(units.values(), _home, size)
 
 
 func _build_ui() -> void:
@@ -180,6 +189,7 @@ func _end() -> void:
 func _process(delta: float) -> void:
 	_floaters.step(delta)
 	_sound.advance(delta)
+	BattleStage.step(units.values(), delta)
 	for unit in units.values():
 		unit.flash = max(0.0, unit.flash - delta * 3.0)
 		if not unit.alive:
@@ -260,6 +270,8 @@ func _apply(event: Dictionary) -> void:
 			elif event.cause == "effect":
 				color = Style.GOLD
 			_float(unit, "-%d" % int(event.amount), color)
+			if not _quiet:
+				BattleStage.hurt(unit)
 			# A blow jolts the scene in proportion to how much of the golem it took.
 			if not _quiet and event.cause != "burn":
 				shake.add(0.12 + 0.8 * float(event.amount) / float(unit.max_hp))
@@ -294,6 +306,7 @@ func _apply(event: Dictionary) -> void:
 				shake.add(0.45)
 			unit.alive = false
 			unit.hp = 0
+			BattleStage.fell(unit, _quiet)
 			for status in ["ward", "burn", "soaked", "taunt", "regen", "stun", "weaken", "expose"]:
 				unit[status] = 0
 	# Burn loses a stack each time it deals its turn-start damage, as in the simulation.
@@ -358,18 +371,26 @@ func _home(unit: Dictionary) -> Vector2:
 
 
 func _draw() -> void:
-	# The golems and everything over them move with the scenery.
+	# The golems and everything over them move with the scenery, framed by
+	# the camera on the cells in use.
 	draw_set_transform(shake.offset)
 	var horizon: float = Backdrop.horizon_for(size)
 	draw_line(Vector2(size.x / 2.0, horizon), Vector2(size.x / 2.0, Backdrop.floor_bottom_for(size)), Color(1, 1, 1, 0.06), 2.0)
+	var camera: Transform2D = _stage.camera(shake.offset)
+	draw_set_transform_matrix(camera)
 	var order: Array = units.values()
 	order.sort_custom(func(a, b): return a.lane < b.lane or (a.lane == b.lane and a.side < b.side))
 	for unit in order:
 		var at: Vector2 = _home(unit) + unit.offset
+		var facing: float = _facing(unit)
 		if not _attack.is_empty() and _attack.unit == unit.id and unit.alive:
 			draw_arc(at, 50.0 * unit.scale, 0, TAU, 32, Style.GOLD, 2.0, true)
-		GolemArt.draw(self, at, unit.scale, _facing(unit), unit.look, {"flash": unit.flash, "alpha": unit.alpha,
-			"time": Time.get_ticks_msec() / 1000.0 if unit.alive else 0.0})
+		BattleStage.draw_dust(self, unit, _home(unit), facing)
+		# Drawn about its feet, so a flinch rocks it and a fall tips it over.
+		draw_set_transform_matrix(camera * Transform2D(BattleStage.body_angle(unit, facing), at + BattleStage.body_offset(unit, facing)))
+		GolemArt.draw(self, Vector2.ZERO, unit.scale, facing, unit.look, {"flash": unit.flash, "alpha": unit.alpha,
+			"time": Time.get_ticks_msec() / 1000.0 if unit.alive else 0.0, "shadow": float(unit.get("fall", 0.0)) <= 0.0})
+		draw_set_transform_matrix(camera)
 	# Plates go over every golem, so no golem in a lower lane hides one.
 	for unit in order:
 		_draw_hud(unit, _home(unit), _plate_alpha(unit))

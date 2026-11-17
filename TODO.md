@@ -33,10 +33,6 @@ boot splash is set but has not been seen in an exported build.
 
 In priority order.
 
-- [ ] **P2. Battle staging.** A 1v1 opens on two small golems in a wide empty
-  field. Frame the camera on the cells in use, and add hit reactions
-  beyond shake: a lunge on attack, a flinch on hurt, a clear fall. The
-  first fight is the first impression and the first store screenshot.
 - [ ] **P3. Laboratory first read.** Each golem card runs past the bottom of
   the screen at 1280x720 (`03`, `08`, `16`), and changing a part shows
   nothing until it is chosen. Show the stat change beside each dropdown
