@@ -1,0 +1,36 @@
+extends "res://addons/hatchery/testing/capture_runner.gd"
+## The map screen alone, at 1920x1080 and 1280x720: a new game on the Mossy
+## Gate, and a later Ruins map with golems built and stages cleared. A quick
+## look for layout work, apart from the full tour (tools/capture.gd).
+##   godot --path . --audio-driver Dummy --script res://tools/capture_map.gd
+
+const Expect = preload("res://addons/hatchery/testing/expect.gd")
+const GameSettings = preload("res://scripts/ui/game_settings.gd")
+
+var main: Control
+
+
+func tour() -> void:
+	main = await open_scene("res://scenes/main.tscn")
+	main.progression.save_path = Expect.scratch_path("capture_map_save.json")
+	main.settings.store.save_enabled = false
+	main.settings.store.values = GameSettings.DEFAULTS.duplicate(true)
+	main.settings.store.values.muted = true
+	main.settings.store.values.show_tips = false
+	for size in [Vector2i(1920, 1080), Vector2i(1280, 720)]:
+		root.size = size
+		await frames(6)
+		main.settings.apply_all()
+		var tag: String = "%d" % size.y
+		main._new_game()
+		main.selected_stage = "ruins_gate"
+		main.show_map()
+		await seconds(1.0)
+		await shot("map_new_%s" % tag)
+		for id in ["ruins_gate", "ruins_court"]:
+			main.progression.apply_battle(main.catalog.stages[id], "win")
+		main.progression.build_golem()
+		main.selected_stage = "ruins_stair"
+		main.show_map()
+		await seconds(1.0)
+		await shot("map_later_%s" % tag)
