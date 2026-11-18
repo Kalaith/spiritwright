@@ -9,6 +9,7 @@ extends PanelContainer
 signal closed
 
 const Style = preload("res://scripts/ui/style.gd")
+const ScreenFit = preload("res://addons/hatchery/settings/screen_fit.gd")
 
 ## screen -> its tips in order: [id, heading, text].
 const TIPS: Dictionary = {
@@ -35,6 +36,7 @@ var _heading: Label
 var _text: Label
 var _count: Label
 var _next: Button
+var _share := Vector2(0.5, 0.5)
 
 
 ## Shows the unseen tips for `screen` over `host`; null when there are none
@@ -84,14 +86,23 @@ func _ready() -> void:
 	_next.call_deferred("grab_focus")
 
 
-## Centres the card on `share` of the parent's size, kept on screen.
+## Centres the card on `share` of the parent's size, kept on screen, and
+## keeps it there when the window is resized or goes full screen.
 func place(share: Vector2) -> void:
+	_share = share
 	set_anchors_preset(Control.PRESET_TOP_LEFT)
 	var host: Control = get_parent() as Control
-	var area: Vector2 = host.size if host != null and host.size != Vector2.ZERO else Vector2(1280, 720)
+	if host != null and not host.resized.is_connected(_replace):
+		host.resized.connect(_replace)
+	# A host not laid out yet has no size: use the layout the screen will get.
+	var area: Vector2 = host.size if host != null and host.size != Vector2.ZERO else ScreenFit.layout_size(self)
 	reset_size()
 	var at: Vector2 = area * share - get_combined_minimum_size() / 2.0
 	position = at.clamp(Vector2(12, 12), area - get_combined_minimum_size() - Vector2(12, 12))
+
+
+func _replace() -> void:
+	place(_share)
 
 
 func _show_current() -> void:
