@@ -17,10 +17,13 @@ func tour() -> void:
 	main.settings.store.values = GameSettings.DEFAULTS.duplicate(true)
 	main.settings.store.values.muted = true
 	main.settings.store.values.show_tips = false
+	# Before any size is set: the player's own full screen setting is undone
+	# here, and leaving full screen falls back to the restore size.
+	main.settings.apply_all()
+	await frames(4)
 	for size in [Vector2i(1920, 1080), Vector2i(1280, 720)]:
 		root.size = size
 		await frames(6)
-		main.settings.apply_all()
 		var tag: String = "%d" % size.y
 		main._new_game()
 		main.selected_stage = "ruins_gate"
