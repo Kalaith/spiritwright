@@ -38,7 +38,7 @@ amber Fight!, and a tap opens what an enemy or a reward does.
 - [ ] Play the web build in Chrome at both sizes: the new panel has only
   been seen in desktop captures.
 - [ ] The region subtitle runs under the `>` button when it carries a
-  Crucible title (see `37_tip_map.png`): let it wrap or move the title.
+  Crucible title (see `11_tip_map.png`): let it wrap or move the title.
 - [ ] Challenge rewards are still a line of text; make them small reward
   tiles, and reuse the challenge card in the Codex's challenge list.
 - [ ] The Crucible's scouting report still uses the long enemy cards; move
@@ -54,18 +54,15 @@ on a 1080p screen, one layout unit per pixel between 1280x720 and 1920x1080,
 a scaled-up layout past that and a shrunk one below. Reviewed 18 November;
 these are the gaps it leaves.
 
-- [ ] Only the map has been captured at 1920x1080. Shoot the title,
-  laboratory, battle, codex, crucible, result, settings and How to play at
-  1920x1080, 1600x900 and 1280x720 (`tools/capture.gd` covers only 1280x720
-  and the Deck's 1280x800), look for panels left skinny in the middle of a
-  wide layout, and keep the captures in `docs/verification/`.
-- [ ] `tips.gd` `place()` falls back to a 1280x720 area when its host has no
-  size yet; use `get_viewport_rect().size` so an early tip lands right on a
-  1920 layout.
-- [ ] With no window override, a windowed start asks for a 1920x1080
-  window, which on a 1080p monitor runs under the taskbar and off the top.
-  Check it on Windows, and set an override (1600x900, as bound_god and
-  dreamspire do) or start maximized if it overflows.
+- [ ] Wide layouts leave room unused at 1920x1080 (seen in the 18
+  November captures at 1920x1080, 1600x900 and 1280x720; nothing clips at
+  any size): How to play's lines run about 1,450px wide (cap the text
+  column), the Crucible's gauntlet rows stretch their names and tests to
+  opposite edges, the laboratory leaves a wide gap when only one or two
+  golems exist, and the settings panel stays 720 tall and scrolls even
+  where 1080 has room.
+- [ ] At a 1280x720 layout the map's first tip covers the region's count
+  line (`11_tip_map` at `--size=1280x720`); place it lower on small layouts.
 - [ ] High-density screens are now divided out by the toolkit's fit
   (`DisplayServer.screen_get_scale()`); still look at the web build on a
   scaled display (a 125% or 150% laptop) to see it.
