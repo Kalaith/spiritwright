@@ -54,10 +54,6 @@ on a 1080p screen, one layout unit per pixel between 1280x720 and 1920x1080,
 a scaled-up layout past that and a shrunk one below. Reviewed 18 November;
 these are the gaps it leaves.
 
-- [ ] `campaign_screen.gd` decides `wide` (side panel 500 vs 410, portraits
-  66 vs 52) once, when the screen is built. Toggling full screen or resizing
-  the window keeps the old widths until the screen is rebuilt. Follow
-  `resized` the way `crucible_screen.gd` already does.
 - [ ] Only the map has been captured at 1920x1080. Shoot the title,
   laboratory, battle, codex, crucible, result, settings and How to play at
   1920x1080, 1600x900 and 1280x720 (`tools/capture.gd` covers only 1280x720

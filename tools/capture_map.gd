@@ -1,5 +1,5 @@
 extends "res://addons/hatchery/testing/capture_runner.gd"
-## The map screen alone, at 1920x1080 and 1280x720: a new game on the Mossy
+## The map screen alone, at 1920x1080 and 1280x720 (and a live resize): a new game on the Mossy
 ## Gate, and a later Ruins map with golems built and stages cleared. A quick
 ## look for layout work, apart from the full tour (tools/capture.gd).
 ##   godot --path . --audio-driver Dummy --script res://tools/capture_map.gd
@@ -45,3 +45,7 @@ func tour() -> void:
 			break
 	await frames(6)
 	await shot("map_enemy_open_720")
+	# Full screen on a live map, with no rebuild: the report and team widen.
+	root.size = Vector2i(1920, 1080)
+	await seconds(0.5)
+	await shot("map_resized_1080")

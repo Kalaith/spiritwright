@@ -29,6 +29,9 @@ var _map_holder: HBoxContainer
 var _details: VBoxContainer
 var _actions: HBoxContainer
 var _fight: Button
+var _side: PanelContainer
+var _team_holder: VBoxContainer
+var _wide: bool = false
 var _region_index: int = 0
 var _region_name: Label
 var _region_text: Label
@@ -76,13 +79,10 @@ func _ready() -> void:
 	_map_holder.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_map_holder.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	body.add_child(_map_holder)
-	var side := Style.panel(14)
-	# A 1920-wide layout has room for a wider report; 1280 keeps the old width.
-	var wide: bool = ScreenFit.is_wide(self)
-	side.custom_minimum_size.x = 500 if wide else 410
-	body.add_child(side)
+	_side = Style.panel(14)
+	body.add_child(_side)
 	var side_column := Style.vbox(10)
-	side.add_child(side_column)
+	_side.add_child(side_column)
 	var scroll := ScrollContainer.new()
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -93,19 +93,41 @@ func _ready() -> void:
 	# Pinned under the scouting report, so Fight! never needs a scroll to reach,
 	# with the team it sends right above it.
 	side_column.add_child(HSeparator.new())
-	side_column.add_child(TeamStrip.make(catalog, progression, 66.0 if wide else 52.0, func(): laboratory_requested.emit()))
+	_team_holder = Style.vbox(0)
+	side_column.add_child(_team_holder)
 	_actions = Style.hbox(10)
 	_actions.add_child(_lab_button())
-	_fight = Style.primary_button("Fight!", func(): fight_requested.emit(selected), 24 if wide else 22)
+	_fight = Style.primary_button("Fight!", func(): fight_requested.emit(selected))
 	_fight.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_actions.add_child(_fight)
 	side_column.add_child(_actions)
+	_fit_width(true)
+	resized.connect(_fit_width)
 	if selected.is_empty() or progression.stage_state(selected) == "locked":
 		selected = _furthest_open(catalog.stages.keys())
 	_show_region(int(catalog.stage_region[selected]))
 	_select(selected)
 	# Keys and gamepad start on the map: left and right choose a stage.
 	_map.grab_focus.call_deferred()
+
+
+## A 1920-wide layout has room for a wider report and bigger team portraits;
+## 1280 keeps the old widths. Follows full screen and window resizes.
+func _fit_width(force: bool = false) -> void:
+	var wide: bool = ScreenFit.is_wide(self)
+	if wide == _wide and not force:
+		return
+	_wide = wide
+	_side.custom_minimum_size.x = 500 if wide else 410
+	_fight.add_theme_font_size_override("font_size", 24 if wide else 22)
+	var focused: Control = get_viewport().gui_get_focus_owner()
+	var had_focus: bool = focused != null and _team_holder.is_ancestor_of(focused)
+	for child in _team_holder.get_children():
+		_team_holder.remove_child(child)
+		child.queue_free()
+	_team_holder.add_child(TeamStrip.make(catalog, progression, 66.0 if wide else 52.0, func(): laboratory_requested.emit()))
+	if had_focus:
+		_fight.grab_focus()
 
 
 ## The last open stage of `ids` in campaign order, else the last one not locked,
