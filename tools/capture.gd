@@ -2,7 +2,9 @@ extends "res://addons/hatchery/testing/capture_runner.gd"
 ## Drives the real game through every screen and saves a PNG of each, using a
 ## throwaway save file, on the toolkit's capture runner. Needs a rendering
 ## window (not --headless):
-##   godot --path . --script res://tools/capture.gd
+##   godot --path . --script res://tools/capture.gd [-- --size=1600x900]
+## The tour runs at the game's 1920x1080 unless --size asks for another
+## window; the Deck's shots (42_*) are always 1280x800.
 ## Shots go to docs/verification/ (the toolkit's capture runner).
 
 const Challenges = preload("res://scripts/core/challenges.gd")
@@ -12,9 +14,12 @@ const Progression = preload("res://scripts/core/progression.gd")
 const BattleSim = preload("res://scripts/sim/battle_sim.gd")
 
 var main: Control
+## The window the tour was asked for, returned to after the Deck's shots.
+var tour_size: Vector2i
 
 
 func tour() -> void:
+	tour_size = root.size
 	main = await open_scene("res://scenes/main.tscn")
 	main.progression.save_path = Expect.scratch_path("capture_save.json")
 	# The tour never touches the player's settings file, and plays silently at
@@ -69,10 +74,11 @@ func _deck() -> void:
 	main.show_laboratory()
 	await frames(10)
 	await shot("42_deck_laboratory")
-	main.start_battle("ruins_stair")
+	_fight("ruins_stair")
 	await seconds(1.6)
 	await shot("42_deck_battle")
-	root.size = Vector2i(1280, 720)
+	root.size = tour_size
+	main.show_title()
 	await frames(10)
 	main.settings.apply_all()
 	await shot("01_title")
@@ -90,7 +96,7 @@ func _deck() -> void:
 	await frames(6)
 	await shot("03b_laboratory_choices")
 	arms.get_popup().hide()
-	main.start_battle("ruins_gate")
+	_fight("ruins_gate")
 	for i in range(4):
 		await seconds(1.6)
 		await shot("04_battle_%d" % i)
@@ -123,7 +129,7 @@ func _deck() -> void:
 	main.show_laboratory()
 	await frames(10)
 	await shot("08_laboratory_late")
-	main.start_battle("ruins_heart")
+	_fight("ruins_heart")
 	await seconds(6.0)
 	await shot("09_boss_battle")
 	# The newer spirits, one win away from awakening.
@@ -141,7 +147,7 @@ func _deck() -> void:
 			main.progression.set_slot(slot, key, fields[key])
 		main.progression.spirits[build[0]].level = 4
 		main.progression.spirits[build[0]].xp = 90
-	main.start_battle("ruins_stair")
+	_fight("ruins_stair")
 	await seconds(7.0)
 	await shot("10_spirits_battle")
 	main.screen._skip()
@@ -163,12 +169,12 @@ func _deck() -> void:
 		main.show_map()
 		await seconds(2.0)
 		await shot("14_region_%d_%s" % [index + 1, regions[index].id])
-	main.start_battle(regions[1].stages[2].id)
+	_fight(regions[1].stages[2].id)
 	await seconds(6.0)
 	await shot("15_fen_battle")
 	# Each later region fights in its own scene.
 	for index in [2, 3]:
-		main.start_battle(regions[index].stages[1].id)
+		_fight(regions[index].stages[1].id)
 		await seconds(3.0)
 		await shot("15_%s_battle" % regions[index].id)
 	# The late arsenal: six golems in the newer parts, in the last region.
@@ -192,7 +198,7 @@ func _deck() -> void:
 	main.show_laboratory()
 	await frames(10)
 	await shot("16_laboratory_arsenal")
-	main.start_battle(regions[regions.size() - 1].stages[2].id)
+	_fight(regions[regions.size() - 1].stages[2].id)
 	for i in range(3):
 		await seconds(3.0)
 		await shot("17_arsenal_battle_%d" % i)
@@ -246,7 +252,7 @@ func _guidance() -> void:
 	main.show_laboratory()
 	await frames(10)
 	await shot("38_tip_laboratory")
-	main.start_battle("ruins_gate")
+	_fight("ruins_gate")
 	await seconds(1.0)
 	await shot("39_tip_battle")
 	main.show_how_to_play()
@@ -366,7 +372,7 @@ func _settings() -> void:
 		main.show_laboratory()
 		await frames(10)
 		await shot("34_laboratory_ui_%s" % size[0])
-		main.start_battle("ruins_gate")
+		_fight("ruins_gate")
 		await seconds(2.0)
 		await shot("35_battle_ui_%s" % size[0])
 		main.screen._skip()
@@ -382,7 +388,7 @@ func _settings() -> void:
 		main.show_title()
 		await frames(10)
 		await shot("35_title_ui_%s" % size[0])
-		main.start_battle("ruins_gate")
+		_fight("ruins_gate")
 		await frames(5)
 		main.open_settings()
 		await seconds(0.3)
@@ -390,3 +396,11 @@ func _settings() -> void:
 	main.close_settings()
 	main.settings.store.values.ui_scale = GameSettings.DEFAULTS.ui_scale
 	main.settings.apply("ui_scale")
+
+
+## Starts a battle that stays on its finished field until the tour moves on,
+## as battles did before they walked to the result by themselves: the tour
+## shoots the end of a battle, then hands the result over itself.
+func _fight(stage_id: String) -> void:
+	main.start_battle(stage_id)
+	main.screen._leave_in = INF
