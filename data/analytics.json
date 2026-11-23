@@ -1,0 +1,6 @@
+{
+  "schema_version": 1,
+  "endpoint": "https://webhatchery.au/game_analytics/api/v1/events",
+  "game": "spiritwright",
+  "write_key": "hs-b9c03cb6017b40d221a427d2a17b8ad68bc3ba1f8f6f756c"
+}
