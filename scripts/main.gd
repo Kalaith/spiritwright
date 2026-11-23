@@ -25,6 +25,10 @@ const GameAudio = preload("res://scripts/ui/game_audio.gd")
 const HowToPlay = preload("res://scripts/ui/how_to_play.gd")
 const Tips = preload("res://scripts/ui/tips.gd")
 const ScreenFit = preload("res://addons/hatchery/settings/screen_fit.gd")
+const SignalsClient = preload("res://addons/hatchery/telemetry/signals_client.gd")
+const SignalsConfig = preload("res://addons/hatchery/telemetry/signals_config.gd")
+const RunReport = preload("res://scripts/core/run_report.gd")
+const MILESTONE_POLL_SECONDS: float = 2.0
 const Focus = preload("res://addons/hatchery/ui/focus.gd")
 
 var catalog := Catalog.new()
@@ -37,6 +41,11 @@ var screen: Control:
 		return screens.current as Control
 var selected_stage: String = ""
 var settings: GameSettings
+## Anonymous play stats for Hatchery Signals, for the whole launch.
+var analytics: SignalsClient
+var _milestone_poll: float = MILESTONE_POLL_SECONDS
+## The campaign was unfinished when first seen, so finishing it is a real finish.
+var _campaign_open: bool = false
 var ambience: Ambience
 ## Sound effects, button clicks and the music of each screen.
 var audio: GameAudio
@@ -54,6 +63,7 @@ func _ready() -> void:
 	theme = Style.make_theme()
 	settings = GameSettings.new(get_tree())
 	settings.load_and_apply()
+	_start_analytics()
 	ambience = Ambience.new()
 	ambience.bus = StringName(GameSettings.AMBIENCE_BUS)
 	add_child(ambience)
@@ -66,6 +76,37 @@ func _ready() -> void:
 		return
 	progression = Progression.new(catalog)
 	show_title()
+
+
+## Reporting runs for the whole launch; active time counts away from the title with no settings page open.
+func _start_analytics() -> void:
+	analytics = SignalsClient.new()
+	add_child(analytics)
+	analytics.is_playing = func() -> bool:
+		return is_instance_valid(screen) and not (screen is TitleScreen) and settings_page == null
+	# A tools/ script driving the game (a custom SceneTree) never reports.
+	var allowed: bool = SignalsConfig.allowed() and get_tree().get_script() == null
+	analytics.start("res://data/analytics.json", allowed, bool(settings.store.values.get(SignalsClient.SETTING_KEY, true)), false)
+	settings.changed.connect(func(key: String) -> void:
+		if key == SignalsClient.SETTING_KEY or key.is_empty():
+			analytics.set_enabled(bool(settings.store.values.get(SignalsClient.SETTING_KEY, true))))
+
+
+## Every few seconds the laboratory's progress becomes once-per-install milestones.
+func _process(delta: float) -> void:
+	_milestone_poll -= delta
+	if _milestone_poll > 0.0 or analytics == null or not analytics.is_enabled():
+		return
+	_milestone_poll = MILESTONE_POLL_SECONDS
+	if progression == null or not is_instance_valid(screen) or screen is TitleScreen:
+		_campaign_open = false
+		return
+	for name in RunReport.milestones(progression):
+		analytics.milestone_once(name)
+	var done: bool = progression.campaign_complete()
+	if done and _campaign_open:
+		analytics.game_completed()
+	_campaign_open = not done
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -262,6 +303,9 @@ func show_crucible() -> void:
 	crucible.fight_requested.connect(start_crucible_battle)
 	crucible.laboratory_requested.connect(func(): show_laboratory(true))
 	crucible.map_requested.connect(show_map)
+	crucible.run_begun.connect(func(): analytics.run_started(RunReport.crucible_started(progression)))
+	crucible.run_abandoned.connect(func(run: Dictionary):
+		analytics.run_ended(RunReport.crucible_ended(progression, run, "abandoned", int(run.get("next", 0)), analytics.run_seconds())))
 	_swap(crucible, show_map, "crucible")
 
 
@@ -291,7 +335,12 @@ func _show_crucible_result(stage: Dictionary, outcome: Dictionary) -> void:
 	result.catalog = catalog
 	result.stage = stage
 	result.outcome = outcome
+	var before: Dictionary = progression.crucible.run.duplicate(true)
 	result.report = progression.apply_crucible(outcome.result)
+	if bool(result.report.get("ended", false)):
+		var finished: String = "completed" if bool(result.report.complete) else "defeated"
+		var reached: int = int(result.report.index) + (1 if bool(result.report.won) else 0)
+		analytics.run_ended(RunReport.crucible_ended(progression, before, finished, reached, analytics.run_seconds()))
 	result.crucible = true
 	result.sounds = audio
 	result.scene = "crucible"

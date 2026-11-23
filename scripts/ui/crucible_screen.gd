@@ -7,6 +7,9 @@ extends Control
 signal fight_requested
 signal laboratory_requested
 signal map_requested
+## A run was locked in, or given up (before the save), for analytics.
+signal run_begun
+signal run_abandoned(run: Dictionary)
 
 const Style = preload("res://scripts/ui/style.gd")
 const GolemArt = preload("res://scripts/ui/golem_art.gd")
@@ -273,12 +276,16 @@ func _begin() -> void:
 		_status.text = "The run could not begin."
 		return
 	selected = 0
+	run_begun.emit()
 	_save("The team is locked in. Good luck.")
 	_rebuild()
 
 
 func _abandon() -> void:
+	var run: Dictionary = progression.crucible.run.duplicate(true)
 	progression.crucible.abandon()
+	if not run.is_empty():
+		run_abandoned.emit(run)
 	_save("The run is over. The records keep how far it went.")
 	_rebuild()
 

@@ -5,6 +5,7 @@ extends "res://addons/hatchery/settings/settings_bundle.gd"
 ## screen.
 
 const PadBindings = preload("res://addons/hatchery/input/pad_bindings.gd")
+const SignalsClient = preload("res://addons/hatchery/telemetry/signals_client.gd")
 
 const AMBIENCE_BUS: String = "Ambience"
 ## Gamepad buttons the player can move on the settings page. A (accept), B
@@ -20,13 +21,14 @@ const DEFAULTS: Dictionary = {
 	"master": 0.8, "effects": 0.8, "music": 0.6, "ambience": 0.7, "muted": false,
 	"fullscreen": false, "ui_scale": 0.5, "screen_shake": true,
 	"show_tips": true, "tips_seen": "",
+	SignalsClient.SETTING_KEY: true,
 }
 ## Kept with the preferences but not on the page: which first-visit tips the
 ## player has read (comma-separated ids, see tips.gd).
 const HIDDEN: Array[String] = ["tips_seen"]
 const SECTIONS: Array = [
 	{"title": "Sound", "sliders": ["master", "effects", "music", "ambience"], "toggles": ["muted"]},
-	{"title": "Display", "sliders": ["ui_scale"], "toggles": ["fullscreen", "screen_shake"]},
+	{"title": "Display", "sliders": ["ui_scale"], "toggles": ["fullscreen", "screen_shake", SignalsClient.SETTING_KEY]},
 	{"title": "Help", "toggles": ["show_tips"]},
 ]
 const WORDS: Dictionary = {
@@ -34,6 +36,7 @@ const WORDS: Dictionary = {
 	"setting_ambience": "Background sound", "setting_muted": "Mute all sound",
 	"setting_fullscreen": "Full screen", "setting_ui_scale": "Interface size", "setting_screen_shake": "Screen shake",
 	"setting_show_tips": "Tips for new players",
+	"setting_" + SignalsClient.SETTING_KEY: SignalsClient.SETTING_LABEL,
 }
 
 var shake_enabled: bool:
