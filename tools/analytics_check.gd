@@ -88,7 +88,7 @@ func _initialize() -> void:
 		_check_ids(ended, plan)
 		reports.append(ended)
 	_check(RunReport.milestones(progression).has("crucible_entered"), "Crucible runs never send crucible_entered")
-	print("analytics_check: %d milestones, Crucible runs %s" % [names.size(), str(reports.map(func(r: Dictionary) -> String: return "%s at %d of %d" % [r.outcome, r.wave, r.steps]))])
+	print("analytics_check: %d milestones, Crucible runs %s" % [names.size(), str(reports.map(func(r: Dictionary) -> String: return "%s at %d of %d" % [r.outcome, r.steps_won, r.steps]))])
 	var endpoint: String = LaunchArgs.value("endpoint")
 	if endpoint.is_empty():
 		_finish()
@@ -98,8 +98,8 @@ func _initialize() -> void:
 
 
 func _check_ids(report: Dictionary, where: String) -> void:
-	_check(not (report["player"] as Dictionary).is_empty(), "%s: no team" % where)
-	for id: Variant in report["player"]:
+	_check(not (report["spirits"] as Dictionary).is_empty(), "%s: no team" % where)
+	for id: Variant in report["spirits"]:
 		_check(_catalog.spirits.has(str(id)), "%s: '%s' is not a spirit" % [where, id])
 	for id: Variant in report["parts"]:
 		var known: bool = false

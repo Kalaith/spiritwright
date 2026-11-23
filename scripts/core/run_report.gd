@@ -46,7 +46,7 @@ static func crucible_started(progression: RefCounted) -> Dictionary:
 	var run: Dictionary = progression.crucible.run
 	return {
 		"mode": str(run.get("mode", "")), "tier": str(run.get("tier", "")), "steps": (run.get("sequence", []) as Array).size(),
-		"player": spirit_counts(run.get("team", [])), "parts": part_counts(run.get("team", [])),
+		"spirits": spirit_counts(run.get("team", [])), "parts": part_counts(run.get("team", [])),
 		"cycle": int(progression.cycle),
 	}
 
@@ -59,8 +59,8 @@ static func crucible_ended(progression: RefCounted, run: Dictionary, outcome: St
 	var team: Array = run.get("team", [])
 	return {
 		"mode": str(run.get("mode", "")), "tier": str(run.get("tier", "")), "steps": (run.get("sequence", []) as Array).size(),
-		"outcome": outcome, "wave": reached, "seconds": maxi(seconds, 0),
-		"player": spirit_counts(team), "parts": part_counts(team), "cycle": int(progression.cycle),
+		"outcome": outcome, "steps_won": reached, "seconds": maxi(seconds, 0),
+		"spirits": spirit_counts(team), "parts": part_counts(team), "cycle": int(progression.cycle),
 	}
 
 
