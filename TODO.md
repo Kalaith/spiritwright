@@ -1,49 +1,24 @@
 # Spiritwright: agent TODO
 
-Updated 25 November 2026. Only outstanding work an agent can do alone belongs
-here: bug fixes, required improvements and next steps. This list is a plan,
-not a record: what is built is described in the [README](README.md), and
-intent in [GAME_DESIGN](docs/GAME_DESIGN.md).
+The Shattered Shore, Grandmaster tier and schema-9 progression are implemented. Verify
+that an existing workshop can reach the new content through the packaged game.
 
-Left out on purpose because they need the owner: playing the shipped build
-with sound on, the save-folder and controller decisions, GodotSteam (a
-GDExtension needs approval), the store page, capsule art and trailer, the
-depot upload, version 1.0.0 at release, how much of the browser build
-stays a free demo, and a look at the web build on a scaled display (a 125%
-or 150% laptop: the toolkit's fit divides out `screen_get_scale()`, but
-changing the display scale is the owner's system setting).
+## Next agent tasks for Steam
 
-## Where it stands
+- [ ] Carry a pre-Shore workshop into the current Windows build. Use a disposable schema-8
+  save taken after the Storm Crown and Continue through `save_schema.gd` into schema 9.
+  Compare the team, materials, earned Codex achievements, frame resonance and Shattered
+  Shore access before and after a second launch.
 
-The release blockers and the polish list are done: sound and music,
-first-run guidance and How to play, Quit, credits and version, the exe's
-icon and details, a boot splash, readable and staged battles, a laboratory
-that previews each choice, the title's light through the game, defeats that
-explain themselves, keyboard and gamepad play, and a balance pass.
+- [ ] Verify the first Shattered Shore clear and rematch. From that migrated workshop,
+  clear the first accessible shore stage, record its first-clear rewards, then replay and
+  reload. Compare the inventory delta with the stage data and confirm the next stage and
+  Codex entry survive without a second first-clear payout.
 
-The map and screen fit follow-ups are done too (25 November): challenge
-rewards as small tiles shared with the Codex, the Crucible's report in the
-map's sections, room used on wide layouts, the title line and first tip clear
-of the map's bar, and the web build played in Chrome at 1920x911 and in a
-1280x720 frame (map, tap-open enemy rows, scrolling).
-
-Review basis (17 November): `sim_checks` runs 27 scenarios with none failing
-and no leaks at exit; the headless editor import is clean; the web build
-was played in Chrome (new game, first Ruins stage, reload and Continue) with
-a clean console. The sound has been checked for coverage and rate, not
-listened to; the boot splash is set but has not been seen.
-
----
-
-## Open items
-
-None an agent can do alone right now. The after-release plan is built too
-(25 November): achievements kept in the save and shown in the Codex, team
-codes with Watch a replay, frame resonance (save schema 9), two more Crucible
-encounters, a third final and the Grandmaster tier, and the Shattered Shore
-as a sixth, post-game region. New ideas go here as they come up.
-
----
+- [ ] Check team-code replays in the packaged game. Export a code for a post-game team,
+  import it into a separate disposable profile and run Watch a replay twice. Compare the
+  team, seed and battle log and verify watching leaves that profile's campaign rewards
+  untouched. Record the Windows build hash and outcome in `README.md`.
 
 ## Rules that still hold
 
