@@ -12,6 +12,7 @@ const SpiritPortrait = preload("res://scripts/ui/spirit_portrait.gd")
 const TIER_COLORS: Array = [Color("8fa3b8"), Color("6fcf7f"), Color("5aa8f0"), Color("b07cf0"), Color("f0a040"), Color("ffd27a")]
 const PART_KINDS: Array = ["frames", "arms", "legs", "materials"]
 const ICON := Vector2(60, 64)
+const SMALL_ICON := Vector2(36, 38)
 
 
 ## `base_look` is a golem look to show a part on (one of the player's golems).
@@ -33,7 +34,7 @@ static func make(catalog: RefCounted, kind: String, id: String, tier: int, base_
 		plate.modulate = Color(1, 1, 1, 0.6)
 	var row := Style.hbox(10)
 	plate.add_child(row)
-	row.add_child(_icon(catalog, kind, id, color, base_look))
+	row.add_child(_icon(catalog, kind, id, color, base_look, ICON))
 	var info := Style.vbox(1)
 	info.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	info.size_flags_vertical = Control.SIZE_SHRINK_CENTER
@@ -60,6 +61,52 @@ static func make(catalog: RefCounted, kind: String, id: String, tier: int, base_
 	return plate
 
 
+## A small tile for a line of finds (a challenge's rewards): the icon, the
+## kind and the name; the whole description is the tooltip, and a click, tap
+## or Accept shows it under the name.
+static func small(catalog: RefCounted, kind: String, id: String, tier: int, base_look: Dictionary, earned: bool = false) -> Control:
+	var lines: Array = Style.reward_text(catalog, kind, id)
+	var color: Color = TIER_COLORS[clampi(tier, 0, TIER_COLORS.size() - 1)]
+	if earned:
+		color = Color("55525e")
+	var plate := PanelContainer.new()
+	var face: StyleBoxFlat = Style.box(Color("16131d", 0.9), color, 6, 5)
+	face.set_border_width_all(2)
+	face.shadow_color = Color(color, 0.0 if earned else 0.18)
+	face.shadow_size = 4
+	plate.add_theme_stylebox_override("panel", face)
+	plate.tooltip_text = "%s
+%s" % [lines[0], lines[1]]
+	plate.mouse_filter = Control.MOUSE_FILTER_STOP
+	if earned:
+		plate.modulate = Color(1, 1, 1, 0.6)
+	var row := Style.hbox(7)
+	plate.add_child(row)
+	row.add_child(_icon(catalog, kind, id, color, base_look, SMALL_ICON))
+	var info := Style.vbox(0)
+	info.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	info.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	row.add_child(info)
+	var title: String = String(lines[0])
+	var kind_name: String = "Reward"
+	if title.contains(": "):
+		kind_name = title.get_slice(": ", 0)
+		title = title.substr(kind_name.length() + 2)
+	info.add_child(Style.label(kind_name.to_upper() + ("  -  yours" if earned else ""), 10, color))
+	info.add_child(Style.label(title, 14, Style.TEXT if earned else Style.GOLD.lightened(0.2)))
+	var effect := Style.wrapped(String(lines[1]), 12)
+	effect.visible = false
+	info.add_child(effect)
+	plate.focus_mode = Control.FOCUS_ALL
+	plate.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	plate.gui_input.connect(func(event: InputEvent) -> void:
+		var clicked: bool = event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT
+		if clicked or event.is_action_pressed("ui_accept"):
+			effect.visible = not effect.visible
+			plate.accept_event())
+	return plate
+
+
 ## The first sentence of a description, for the tile; the tooltip has the rest.
 static func _first_line(text: String) -> String:
 	var line: String = text.get_slice("\n", 0)
@@ -67,26 +114,26 @@ static func _first_line(text: String) -> String:
 	return line if stop < 0 else line.substr(0, stop + 1)
 
 
-static func _icon(catalog: RefCounted, kind: String, id: String, color: Color, base_look: Dictionary) -> Control:
+static func _icon(catalog: RefCounted, kind: String, id: String, color: Color, base_look: Dictionary, icon: Vector2) -> Control:
 	var well := PanelContainer.new()
 	well.add_theme_stylebox_override("panel", Style.box(Color("0c0a11"), Color(color, 0.5), 6, 0))
-	well.custom_minimum_size = ICON
+	well.custom_minimum_size = icon
 	well.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	if kind == "spirits":
 		var spirit: Dictionary = catalog.spirit(id)
-		well.add_child(SpiritPortrait.make(id, ICON.y - 4.0, catalog.element_color(String(spirit.element))))
+		well.add_child(SpiritPortrait.make(id, icon.y - 4.0, catalog.element_color(String(spirit.element))))
 	elif kind in PART_KINDS and not base_look.is_empty():
 		var look: Dictionary = base_look.duplicate()
 		look[{"frames": "frame", "arms": "arms", "legs": "legs", "materials": "material"}[kind]] = id
 		var preview := GolemPreview.new()
-		preview.custom_minimum_size = ICON
-		preview.setup(look, 0.42)
+		preview.custom_minimum_size = icon
+		preview.setup(look, 0.42 * icon.y / ICON.y)
 		well.add_child(preview)
 	else:
 		var glyph := _Glyph.new()
 		glyph.kind = kind
 		glyph.color = color
-		glyph.custom_minimum_size = ICON
+		glyph.custom_minimum_size = icon
 		well.add_child(glyph)
 	return well
 
@@ -98,7 +145,10 @@ class _Glyph extends Control:
 	var color: Color = Color.WHITE
 
 	func _draw() -> void:
-		var centre: Vector2 = size / 2.0
+		# Drawn at the big tile's size and scaled down for a small one.
+		var scale: float = size.y / ICON.y
+		draw_set_transform(Vector2.ZERO, 0.0, Vector2(scale, scale))
+		var centre: Vector2 = size / 2.0 / scale
 		Style.radial(self, centre, 28.0, Color(color, 0.45))
 		if kind == "cores":
 			var gem := PackedVector2Array([centre + Vector2(0, -18), centre + Vector2(14, -4), centre + Vector2(8, 16),

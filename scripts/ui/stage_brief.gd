@@ -7,7 +7,7 @@ const Style = preload("res://scripts/ui/style.gd")
 const EnemyCard = preload("res://scripts/ui/enemy_card.gd")
 const GolemArt = preload("res://scripts/ui/golem_art.gd")
 const RewardTile = preload("res://scripts/ui/reward_tile.gd")
-const CodexText = preload("res://scripts/ui/codex_text.gd")
+const ChallengeCard = preload("res://scripts/ui/challenge_card.gd")
 
 
 static func build(into: Control, catalog: RefCounted, progression: RefCounted, stage_id: String) -> void:
@@ -85,33 +85,7 @@ static func _challenges(into: Control, catalog: RefCounted, progression: RefCoun
 	var column: VBoxContainer = Style.section(into, "Optional challenges", "%d / %d" % [done, entries.size()],
 		Style.GOOD if done == entries.size() else Style.MUTED)
 	for entry in entries:
-		column.add_child(_challenge_card(catalog, entry, entry.id in progression.challenges))
-
-
-## One objective: a tick box, its name and rule, and what it brings.
-static func _challenge_card(catalog: RefCounted, entry: Dictionary, met: bool) -> Control:
-	var color: Color = CodexText.challenge_color(entry, met)
-	var row := Style.hbox(8)
-	row.tooltip_text = "Optional: any win counts for the stage. Met once, a challenge stays met."
-	if met:
-		row.modulate = Color(1, 1, 1, 0.7)
-	var box := _Tick.new()
-	box.met = met
-	box.color = color
-	box.custom_minimum_size = Vector2(22, 22)
-	box.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
-	box.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	row.add_child(box)
-	var info := Style.vbox(0)
-	info.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	row.add_child(info)
-	var name: String = String(entry.name) + ("  (extreme)" if entry.get("extreme", false) else "")
-	info.add_child(Style.label(name, 15, color))
-	info.add_child(Style.wrapped(String(entry.text), 13, Style.TEXT if not met else Style.MUTED))
-	var reward: String = CodexText.reward_line(catalog, entry)
-	if not reward.is_empty():
-		info.add_child(Style.wrapped(reward, 12, Style.MUTED if met else Style.GOLD))
-	return row
+		column.add_child(ChallengeCard.make(catalog, progression, entry, stage.id))
 
 
 ## [kind, id] pairs a first clear would still give: in New Game+ most parts and
@@ -129,16 +103,3 @@ static func new_rewards(catalog: RefCounted, progression: RefCounted, stage: Dic
 			if not owned:
 				rewards.append([kind, id])
 	return rewards
-
-
-## A drawn tick box: empty, or green and ticked once the challenge is met.
-class _Tick extends Control:
-	var met: bool = false
-	var color: Color = Color.WHITE
-
-	func _draw() -> void:
-		var rect := Rect2(Vector2(2, 3), Vector2(17, 17))
-		draw_rect(rect, Color(0, 0, 0, 0.35))
-		draw_rect(rect, color if met else Color(color, 0.7), false, 2.0)
-		if met:
-			draw_polyline(PackedVector2Array([Vector2(6, 11), Vector2(9, 15), Vector2(16, 7)]), color, 2.5, true)

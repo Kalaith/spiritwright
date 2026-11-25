@@ -64,3 +64,18 @@ func tour() -> void:
 	main.show_map()
 	await seconds(1.0)
 	await shot("map_tip_honours_720")
+	# Challenge cards with their reward tiles, one met: the map's report and the
+	# Codex's challenge list share the card.
+	main.settings.store.values.show_tips = false
+	root.size = Vector2i(1920, 1080)
+	await frames(6)
+	main.progression.challenges.append("stair_cold")
+	main.selected_stage = "ruins_vault"
+	main.show_map()
+	await seconds(1.0)
+	await shot("map_challenges_1080")
+	main.show_codex()
+	await frames(10)
+	main.screen._show("Challenges")
+	await frames(10)
+	await shot("codex_challenges_1080")

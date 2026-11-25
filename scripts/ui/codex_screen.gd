@@ -12,6 +12,7 @@ const CodexText = preload("res://scripts/ui/codex_text.gd")
 const SpiritCard = preload("res://scripts/ui/codex_spirit_card.gd")
 const Journal = preload("res://scripts/ui/codex_journal.gd")
 const Challenges = preload("res://scripts/core/challenges.gd")
+const ChallengeCard = preload("res://scripts/ui/challenge_card.gd")
 const TABS: Array[String] = ["Spirits", "Challenges", "Feats", "Crucible"]
 
 var catalog: RefCounted
@@ -185,7 +186,7 @@ func _challenges() -> void:
 
 
 func _stage_challenges(stage: Dictionary) -> Control:
-	var box := Style.vbox(2)
+	var box := Style.vbox(6)
 	box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	box.custom_minimum_size.x = 440
 	var state: String = progression.stage_state(stage.id)
@@ -196,11 +197,7 @@ func _stage_challenges(stage: Dictionary) -> Control:
 	link.disabled = state == "locked"
 	box.add_child(link)
 	for entry in stage.get("challenges", []):
-		var done: bool = entry.id in progression.challenges
-		box.add_child(Style.wrapped(CodexText.challenge_line(entry, done), 13, CodexText.challenge_color(entry, done)))
-		var reward: String = CodexText.reward_line(catalog, entry)
-		if not reward.is_empty() and not done:
-			box.add_child(Style.wrapped("    " + reward, 12, Style.GOLD))
+		box.add_child(ChallengeCard.make(catalog, progression, entry, stage.id))
 	return box
 
 
