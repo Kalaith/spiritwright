@@ -37,8 +37,6 @@ amber Fight!, and a tap opens what an enemy or a reward does.
 
 - [ ] Play the web build in Chrome at both sizes: the new panel has only
   been seen in desktop captures.
-- [ ] The Crucible's scouting report still uses the long enemy cards; move
-  it to the same sections when it is next touched.
 
 ---
 

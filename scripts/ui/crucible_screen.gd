@@ -176,19 +176,8 @@ func _set_mode(id: String) -> void:
 ## "[x]" won, ">" next, "FELL" where the last run ended.
 func _step_row(index: int, step: Dictionary) -> Control:
 	var entry: Dictionary = catalog.crucible_encounters[step.encounter]
-	var run: Dictionary = progression.crucible.run
-	var last: Dictionary = progression.crucible.last
-	var mark: Array = ["   ", Style.MUTED]
-	if not run.is_empty():
-		if index < int(run.next):
-			mark = ["[x]", Style.GOOD]
-		elif index == int(run.next):
-			mark = [" > ", Style.GOLD]
-	elif last.has("fell_at") and last.mode == mode and last.tier == tier and int(last.seed) == seed:
-		if index < int(last.fell_at):
-			mark = ["[x]", Style.GOOD]
-		elif index == int(last.fell_at):
-			mark = ["FELL", Style.BAD]
+	var mark: Array = {"won": ["[x]", Style.GOOD], "next": [" > ", Style.GOLD], "fell": ["FELL", Style.BAD]}.get(
+		_step_state(index), ["   ", Style.MUTED])
 	var row := Style.hbox(8)
 	var tag := Style.label(mark[0], 15, mark[1])
 	tag.custom_minimum_size.x = 44
@@ -313,11 +302,47 @@ func _show(index: int) -> void:
 	var steps: Array = _steps()
 	var step: Dictionary = steps[index]
 	var entry: Dictionary = catalog.crucible_encounters[step.encounter]
-	_details.add_child(Style.label(entry.name, 24, Style.GOLD))
-	var where: String = "The final" if entry.final else "Encounter %d of %d" % [index + 1, steps.size()]
-	var seen: String = "  -  beaten before" if step.encounter in progression.crucible.seen else ""
-	_details.add_child(Style.label("%s  -  tests %s%s" % [where, entry.test, seen], 15, Style.MUTED))
-	_details.add_child(Style.wrapped(entry.text, 15, Style.TEXT))
-	_details.add_child(Style.label("Enemy team", 17, Style.MUTED))
-	for golem in Crucible.enemy_team(catalog, step, tier):
-		_details.add_child(EnemyCard.make(catalog, golem))
+	# The same sections as the map's scouting report: the place, then the enemy.
+	var head := Style.vbox(6)
+	_details.add_child(head)
+	head.add_child(Style.label(entry.name, 26, Style.GOLD))
+	var badges := HFlowContainer.new()
+	badges.add_theme_constant_override("h_separation", 6)
+	badges.add_theme_constant_override("v_separation", 4)
+	head.add_child(badges)
+	badges.add_child(Style.badge("FINAL" if entry.final else "Encounter %d of %d" % [index + 1, steps.size()],
+		Style.BAD if entry.final else Style.MUTED))
+	badges.add_child(Style.badge("Tests " + String(entry.test), Style.TEXT))
+	badges.add_child(Style.badge(catalog.crucible_index.tiers[tier].name, Style.MUTED))
+	var state: String = _step_state(index)
+	if state == "won":
+		badges.add_child(Style.badge("WON", Style.GOOD))
+	elif state == "next":
+		badges.add_child(Style.badge("NEXT", Style.GOLD))
+	elif state == "fell":
+		badges.add_child(Style.badge("FELL HERE", Style.BAD))
+	if step.encounter in progression.crucible.seen:
+		badges.add_child(Style.badge("Beaten before", Style.GOOD))
+	head.add_child(Style.wrapped(entry.text, 15, Style.TEXT))
+	var enemies: Array = Crucible.enemy_team(catalog, step, tier)
+	var foes: VBoxContainer = Style.section(_details, "Enemy team", "%d golem%s" % [enemies.size(), "" if enemies.size() == 1 else "s"])
+	for golem in enemies:
+		foes.add_child(EnemyCard.compact(catalog, golem))
+	var rules: VBoxContainer = Style.section(_details, "Crucible rules")
+	rules.add_child(Style.wrapped("Your golems fight at Lv %d whatever their own. Health resets between encounters; one defeat ends the run. No XP, no cost." % int(catalog.crucible_index.tiers[tier].level), 13, Style.TEXT))
+
+
+## "won", "next" or "fell" for step `index` of the run under way or the last
+## run of this gauntlet; "" otherwise.
+func _step_state(index: int) -> String:
+	var run: Dictionary = progression.crucible.run
+	var last: Dictionary = progression.crucible.last
+	if not run.is_empty():
+		if index < int(run.next):
+			return "won"
+		return "next" if index == int(run.next) else ""
+	if last.has("fell_at") and last.mode == mode and last.tier == tier and int(last.seed) == seed:
+		if index < int(last.fell_at):
+			return "won"
+		return "fell" if index == int(last.fell_at) else ""
+	return ""

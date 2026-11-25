@@ -133,6 +133,17 @@ static func section(parent: Control, title: String, note: String = "", note_colo
 	return column
 
 
+## A small rounded tag in its colour, for a report's heading.
+static func badge(text: String, color: Color) -> Control:
+	var plate := PanelContainer.new()
+	var face: StyleBoxFlat = box(Color(color, 0.12), Color(color, 0.55), 10, 8)
+	face.content_margin_top = 1
+	face.content_margin_bottom = 1
+	plate.add_theme_stylebox_override("panel", face)
+	plate.add_child(label(text, 12, color))
+	return plate
+
+
 static func panel(margin: int = 12) -> PanelContainer:
 	var node := PanelContainer.new()
 	node.add_theme_stylebox_override("panel", panel_box(margin))

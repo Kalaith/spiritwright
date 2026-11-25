@@ -28,24 +28,13 @@ static func _location(into: Control, catalog: RefCounted, progression: RefCounte
 	column.add_child(Style.label(stage.name, 26, Style.GOLD))
 	var badges := Style.hbox(6)
 	column.add_child(badges)
-	badges.add_child(_badge(catalog.region_of(stage.id).name, Style.MUTED))
-	badges.add_child(_badge("Enemies Lv %d" % progression.stage_level(stage), Style.TEXT))
+	badges.add_child(Style.badge(catalog.region_of(stage.id).name, Style.MUTED))
+	badges.add_child(Style.badge("Enemies Lv %d" % progression.stage_level(stage), Style.TEXT))
 	if stage.get("boss", false):
-		badges.add_child(_badge("BOSS", Style.BAD))
+		badges.add_child(Style.badge("BOSS", Style.BAD))
 	if state == "cleared":
-		badges.add_child(_badge("CLEARED", Style.GOOD))
+		badges.add_child(Style.badge("CLEARED", Style.GOOD))
 	column.add_child(Style.wrapped(stage.text, 15, Style.TEXT))
-
-
-## A small rounded tag in its colour.
-static func _badge(text: String, color: Color) -> Control:
-	var plate := PanelContainer.new()
-	var face: StyleBoxFlat = Style.box(Color(color, 0.12), Color(color, 0.55), 10, 8)
-	face.content_margin_top = 1
-	face.content_margin_bottom = 1
-	plate.add_theme_stylebox_override("panel", face)
-	plate.add_child(Style.label(text, 12, color))
-	return plate
 
 
 static func _rewards(into: Control, catalog: RefCounted, progression: RefCounted, stage: Dictionary, state: String) -> void:
