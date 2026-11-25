@@ -37,7 +37,6 @@ listened to; the boot splash is set but has not been seen.
 
 ## Next steps after release
 
-- [ ] More Crucible encounters and finals; a third tier.
 - [ ] A sixth region, with its own material and mastery sigil.
 
 ---

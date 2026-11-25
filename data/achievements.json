@@ -218,6 +218,14 @@
 			}
 		},
 		{
+			"id": "crucible_grandmaster",
+			"name": "Grandmaster's Royale",
+			"text": "Complete any Royale at Grandmaster.",
+			"when": {
+				"crucible": "crucible_grandmaster"
+			}
+		},
+		{
 			"id": "spirits_10",
 			"name": "Kindred Spirits",
 			"text": "Have 10 spirits with you.",

@@ -21,6 +21,14 @@
 			"enemy_bonus": 8,
 			"requires": "crucible_champion",
 			"text": "Your golems fight at Lv 30 and every enemy 8 levels above that, its boss higher still."
+		},
+		{
+			"id": "grandmaster",
+			"name": "Grandmaster",
+			"level": 40,
+			"enemy_bonus": 10,
+			"requires": "crucible_master",
+			"text": "Your golems fight at Lv 40 and every enemy 10 levels above that, its boss higher still."
 		}
 	],
 	"encounters": [
@@ -223,6 +231,56 @@
 					{ "spirit": "brine_sprite", "frame": "strider", "arms": "bow", "legs": "pillar", "material": "ice", "sigil": "frost_sigil", "row": "back", "lane": 2, "offset": -1 }
 				]
 			]
+		},
+		{
+			"id": "arc_gallery",
+			"name": "The Arc Gallery",
+			"test": "Magic",
+			"seed": 1909,
+			"text": "A Thunder Drake and its conduits fire magic down every lane while rubble imps hold the front. Their bolts leap from one golem to the next; bring RES, or reach the back row before it fires twice.",
+			"variants": [
+				[
+					{ "spirit": "thunder_drake", "frame": "conduit", "arms": "storm_staff", "legs": "pillar", "material": "fulgurite", "sigil": "storm_coil", "row": "back", "lane": 1, "offset": 3 },
+					{ "spirit": "rubble_imp", "frame": "bulwark", "arms": "shield", "legs": "pillar", "material": "stone", "sigil": "guard_bell", "row": "front", "lane": 1, "offset": 1 },
+					{ "spirit": "rubble_imp", "frame": "bulwark", "arms": "aegis", "legs": "tower", "material": "stone", "sigil": "", "row": "front", "lane": 0, "offset": 0 },
+					{ "spirit": "spark_newt", "frame": "conduit", "arms": "cannon", "legs": "pillar", "material": "crystal", "sigil": "surge_lens", "row": "back", "lane": 0, "offset": 2 },
+					{ "spirit": "cinder_mote", "frame": "conduit", "arms": "lantern", "legs": "pillar", "material": "crystal", "sigil": "ember_sigil", "row": "back", "lane": 2, "offset": 2 },
+					{ "spirit": "rubble_imp", "frame": "bulwark", "arms": "shield", "legs": "pillar", "material": "bronze", "sigil": "", "row": "front", "lane": 2, "offset": -1 }
+				],
+				[
+					{ "spirit": "thunder_drake", "frame": "conduit", "arms": "cannon", "legs": "pillar", "material": "fulgurite", "sigil": "surge_lens", "row": "back", "lane": 1, "offset": 1 },
+					{ "spirit": "rime_ogre", "frame": "colossus", "arms": "aegis", "legs": "pillar", "material": "stone", "sigil": "", "row": "front", "lane": 1, "offset": 0 },
+					{ "spirit": "spark_newt", "frame": "conduit", "arms": "storm_staff", "legs": "stilts", "material": "crystal", "sigil": "storm_coil", "row": "back", "lane": 0, "offset": 0 },
+					{ "spirit": "volt_shade", "frame": "conduit", "arms": "lantern", "legs": "pillar", "material": "fulgurite", "sigil": "", "row": "back", "lane": 2, "offset": -2 },
+					{ "spirit": "brine_sprite", "frame": "bulwark", "arms": "shield", "legs": "tower", "material": "ice", "sigil": "", "row": "front", "lane": 0, "offset": -1 },
+					{ "spirit": "rubble_imp", "frame": "bulwark", "arms": "shield", "legs": "pillar", "material": "stone", "sigil": "guard_bell", "row": "front", "lane": 2, "offset": -1 }
+				]
+			]
+		},
+		{
+			"id": "ember_choir",
+			"name": "The Ember Choir",
+			"test": "Attrition",
+			"seed": 2010,
+			"text": "The Kiln Tyrant stands behind a wall of slag while cinder motes keep every golem Burning. Nothing here hits hard; it is the Burn that wins. Cleansing, healing and deep HP outlast it.",
+			"variants": [
+				[
+					{ "spirit": "kiln_tyrant", "frame": "colossus", "arms": "hammer", "legs": "pillar", "material": "obsidian", "sigil": "kiln_heart", "row": "front", "lane": 1, "offset": 2 },
+					{ "spirit": "slag_brute", "frame": "bulwark", "arms": "shield", "legs": "pillar", "material": "bronze", "sigil": "thorn_crest", "row": "front", "lane": 0, "offset": 0 },
+					{ "spirit": "slag_brute", "frame": "bulwark", "arms": "shield", "legs": "pillar", "material": "bronze", "sigil": "", "row": "front", "lane": 2, "offset": 0 },
+					{ "spirit": "cinder_mote", "frame": "conduit", "arms": "lantern", "legs": "pillar", "material": "obsidian", "sigil": "ember_sigil", "row": "back", "lane": 1, "offset": 0 },
+					{ "spirit": "cinder_mote", "frame": "strider", "arms": "bow", "legs": "pillar", "material": "wood", "sigil": "ember_sigil", "row": "back", "lane": 0, "offset": -1 },
+					{ "spirit": "cinder_mote", "frame": "strider", "arms": "bow", "legs": "pillar", "material": "wood", "sigil": "ember_sigil", "row": "back", "lane": 2, "offset": -1 }
+				],
+				[
+					{ "spirit": "kiln_tyrant", "frame": "bulwark", "arms": "flail", "legs": "pillar", "material": "obsidian", "sigil": "kiln_heart", "row": "front", "lane": 1, "offset": 2 },
+					{ "spirit": "ash_hound", "frame": "strider", "arms": "twin_blades", "legs": "skates", "material": "obsidian", "sigil": "ember_sigil", "row": "front", "lane": 0, "offset": 0 },
+					{ "spirit": "slag_brute", "frame": "colossus", "arms": "aegis", "legs": "pillar", "material": "bronze", "sigil": "thorn_crest", "row": "front", "lane": 2, "offset": 0 },
+					{ "spirit": "cinder_mote", "frame": "conduit", "arms": "cannon", "legs": "pillar", "material": "obsidian", "sigil": "ember_sigil", "row": "back", "lane": 1, "offset": 0 },
+					{ "spirit": "cinder_mote", "frame": "conduit", "arms": "lantern", "legs": "pillar", "material": "crystal", "sigil": "ember_sigil", "row": "back", "lane": 0, "offset": -1 },
+					{ "spirit": "cinder_mote", "frame": "strider", "arms": "bow", "legs": "pillar", "material": "wood", "sigil": "phoenix_ember", "row": "back", "lane": 2, "offset": -1 }
+				]
+			]
 		}
 	],
 	"finals": [
@@ -259,6 +317,23 @@
 					{ "spirit": "frost_wisp", "frame": "conduit", "arms": "lantern", "legs": "pillar", "material": "crystal", "sigil": "mending", "row": "back", "lane": 2, "offset": -2 }
 				]
 			]
+		},
+		{
+			"id": "old_growth",
+			"name": "The Old Growth",
+			"test": "Everything",
+			"seed": 2111,
+			"text": "The oldest spirits of root and tide stand together: the Root Warden mends, the Fen Mother soaks your whole team, the Crag Sovereign draws every blow and the frost wisps freeze the soaked. A team that answers only one of them falls to the rest.",
+			"variants": [
+				[
+					{ "spirit": "root_warden", "frame": "bulwark", "arms": "hammer", "legs": "pillar", "material": "wood", "sigil": "warden_seal", "row": "front", "lane": 1, "offset": 3 },
+					{ "spirit": "crag_sovereign", "frame": "colossus", "arms": "aegis", "legs": "pillar", "material": "stone", "sigil": "stoneskin", "row": "front", "lane": 0, "offset": 1 },
+					{ "spirit": "rime_ogre", "frame": "bulwark", "arms": "shield", "legs": "pillar", "material": "ice", "sigil": "rime_crown", "row": "front", "lane": 2, "offset": 0 },
+					{ "spirit": "fen_mother", "frame": "conduit", "arms": "lantern", "legs": "pillar", "material": "bogwood", "sigil": "mire_lantern", "row": "back", "lane": 1, "offset": 1 },
+					{ "spirit": "frost_wisp", "frame": "conduit", "arms": "cannon", "legs": "pillar", "material": "ice", "sigil": "frost_sigil", "row": "back", "lane": 0, "offset": 0 },
+					{ "spirit": "volt_shade", "frame": "conduit", "arms": "storm_staff", "legs": "pillar", "material": "fulgurite", "sigil": "", "row": "back", "lane": 2, "offset": 0 }
+				]
+			]
 		}
 	],
 	"finishes": [
@@ -291,6 +366,12 @@
 			"name": "Master's Crimson",
 			"color": "ff5d7a",
 			"text": "A deep crimson glow, earned at Master."
+		},
+		{
+			"id": "grandmaster_aurora",
+			"name": "Grandmaster's Aurora",
+			"color": "7cf0c8",
+			"text": "A green-white shimmer, earned at Grandmaster."
 		}
 	],
 	"titles": [
@@ -298,7 +379,8 @@
 		{ "id": "champion", "name": "Crucible Champion" },
 		{ "id": "wanderer", "name": "Shifting Wanderer" },
 		{ "id": "lean_champion", "name": "The Lean Champion" },
-		{ "id": "master", "name": "Master of the Crucible" }
+		{ "id": "master", "name": "Master of the Crucible" },
+		{ "id": "grandmaster", "name": "Grandmaster of the Crucible" }
 	],
 	"milestones": [
 		{
@@ -335,6 +417,13 @@
 			"text": "Complete any Royale at Master.",
 			"rules": { "complete": true, "tier": "master" },
 			"rewards": { "titles": ["master"], "finishes": ["master_obsidian"] }
+		},
+		{
+			"id": "crucible_grandmaster",
+			"name": "Grandmaster's Royale",
+			"text": "Complete any Royale at Grandmaster.",
+			"rules": { "complete": true, "tier": "grandmaster" },
+			"rewards": { "titles": ["grandmaster"], "finishes": ["grandmaster_aurora"] }
 		}
 	]
 }
