@@ -21,6 +21,8 @@ const SCENES: Dictionary = {
 		"floor": ["223246", "34485e"], "patch": "4b6280", "haze": "bfe4ff"},
 	"storm": {"sky": ["08060f", "2c2648"], "far": "1d1931", "near": "141221", "edge": "3d3666",
 		"floor": ["121119", "1e1d29"], "patch": "202a3a", "haze": "9d8cff"},
+	"shore": {"sky": ["08111a", "2a4a62"], "far": "16303f", "near": "0f2230", "edge": "6fb8c8",
+		"floor": ["15212a", "22323c"], "patch": "1e3a4a", "haze": "9fe0e8"},
 	"crucible": {"sky": ["0e0808", "35201a"], "far": "2a1b16", "near": "1d1310", "edge": "5a3a24",
 		"floor": ["251b14", "3e2f22"], "patch": "4a3826", "haze": "ffb347"},
 }

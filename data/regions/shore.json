@@ -1,0 +1,164 @@
+{
+	"schema_version": 1,
+	"id": "shore",
+	"name": "Shattered Shore",
+	"text": "Beyond the Storm Crown the mountain falls to a black glass shore and drowned caves. The oldest spirits of tide and stone gather where the storm meets the sea.",
+	"laboratory": { "name": "Tideline Workshop", "map_pos": [110, 250] },
+	"mastery": {"name": "Tidewarden", "text": "Meet every challenge on the Shattered Shore.", "rewards": {"sigils": ["tidewarden_pearl"]}},
+	"terrain": {
+		"seed": 61,
+		"ground": "16202a",
+		"patches": ["1c2a36", "22323e", "182630", "26384a"],
+		"dirt": "2a2c30",
+		"rock": "3a4048",
+		"wall": "303844",
+		"water": "1e4a6a",
+		"canopy": ["101a22", "16222c", "1c2a36"],
+		"stream": [[-10, 520], [200, 490], [420, 520], [640, 480], [870, 510]],
+		"walls": [
+			[[60, 90], [220, 80], 12],
+			[[420, 470], [560, 465], 12],
+			[[720, 60], [850, 70], 14]
+		],
+		"woods": [
+			[[-10, 360], 50],
+			[[880, 420], 60]
+		]
+	},
+	"stages": [
+		{
+			"id": "shore_strand",
+			"name": "Glass Strand",
+			"text": "Past the storm the mountain falls away to a black shore of fused sand. Brine sprites soak whoever wades in, and volt shades wait for the soaked.",
+			"map_pos": [235, 410],
+			"landmark": "bridge",
+			"requires": ["storm_crown"],
+			"seed": 1001,
+			"enemies": [
+				{ "spirit": "bog_lurker", "level": 22, "frame": "bulwark", "arms": "shield", "legs": "pillar", "material": "bogwood", "sigil": "", "row": "front", "lane": 1 },
+				{ "spirit": "volt_shade", "level": 21, "frame": "conduit", "arms": "cannon", "legs": "pillar", "material": "fulgurite", "sigil": "", "row": "back", "lane": 1 },
+				{ "spirit": "brine_sprite", "level": 21, "frame": "conduit", "arms": "cannon", "legs": "pillar", "material": "ice", "sigil": "", "row": "back", "lane": 0 },
+				{ "spirit": "brine_sprite", "level": 21, "frame": "bulwark", "arms": "aegis", "legs": "tower", "material": "ice", "sigil": "", "row": "front", "lane": 0 },
+				{ "spirit": "volt_shade", "level": 21, "frame": "strider", "arms": "bow", "legs": "pillar", "material": "crystal", "sigil": "", "row": "back", "lane": 2 },
+				{ "spirit": "bog_lurker", "level": 20, "frame": "bulwark", "arms": "hammer", "legs": "pillar", "material": "stone", "sigil": "stoneskin", "row": "front", "lane": 2 }
+			],
+			"rewards": {},
+			"challenges": [
+				{"id": "strand_dry", "name": "Dry Feet Again", "text": "Win without a Water spirit.", "rules": {"forbid_elements": ["water"]}, "rewards": {}},
+				{"id": "strand_lean", "name": "Light Tread", "text": "Win with four golems or fewer.", "rules": {"max_golems": 4}, "rewards": {}}
+			]
+		},
+		{
+			"id": "shore_caves",
+			"name": "Echo Caves",
+			"text": "Sea caves that throw every sound back. Gale kites wheel through the dark and the dust devils hurry them along.",
+			"map_pos": [360, 265],
+			"landmark": "cloister",
+			"requires": ["shore_strand"],
+			"seed": 1002,
+			"enemies": [
+				{ "spirit": "gale_kite", "level": 19, "frame": "strider", "arms": "twin_blades", "legs": "skates", "material": "bronze", "sigil": "", "row": "front", "lane": 1 },
+				{ "spirit": "dust_devil", "level": 19, "frame": "conduit", "arms": "lantern", "legs": "stilts", "material": "crystal", "sigil": "", "row": "back", "lane": 1 },
+				{ "spirit": "gale_kite", "level": 18, "frame": "strider", "arms": "spear", "legs": "skates", "material": "wood", "sigil": "", "row": "front", "lane": 0 },
+				{ "spirit": "storm_hawk", "level": 18, "frame": "strider", "arms": "bow", "legs": "spider", "material": "bronze", "sigil": "", "row": "back", "lane": 0 },
+				{ "spirit": "dust_devil", "level": 18, "frame": "bulwark", "arms": "shield", "legs": "pillar", "material": "stone", "sigil": "", "row": "front", "lane": 2 },
+				{ "spirit": "gale_kite", "level": 18, "frame": "strider", "arms": "bow", "legs": "stilts", "material": "wood", "sigil": "", "row": "back", "lane": 2 }
+			],
+			"rewards": {},
+			"challenges": [
+				{"id": "caves_front", "name": "Hold the Mouth", "text": "Win without a front-row golem falling.", "rules": {"front_stands": true}, "rewards": {}},
+				{"id": "caves_heavy", "name": "Slow and Sure", "text": "Win with every golem using physical arms.", "rules": {"attack_kind": "physical"}, "rewards": {}}
+			]
+		},
+		{
+			"id": "shore_light",
+			"name": "Drowned Lighthouse",
+			"text": "A lighthouse half under the tide, its lamp still burning green. Rime ogres guard the stair, frost wisps freeze whoever the spray has soaked, and a Thunder Drake's bolts fork through them. Pearls crust the steps.",
+			"map_pos": [505, 380],
+			"landmark": "tower",
+			"requires": ["shore_caves"],
+			"seed": 1003,
+			"enemies": [
+				{ "spirit": "rime_ogre", "level": 23, "frame": "bulwark", "arms": "shield", "legs": "pillar", "material": "ice", "sigil": "rime_crown", "row": "front", "lane": 1 },
+				{ "spirit": "frost_wisp", "level": 22, "frame": "conduit", "arms": "cannon", "legs": "pillar", "material": "ice", "sigil": "frost_sigil", "row": "back", "lane": 1 },
+				{ "spirit": "brine_sprite", "level": 22, "frame": "conduit", "arms": "cannon", "legs": "pillar", "material": "ice", "sigil": "surge_lens", "row": "back", "lane": 0 },
+				{ "spirit": "rime_ogre", "level": 22, "frame": "colossus", "arms": "aegis", "legs": "pillar", "material": "stone", "sigil": "", "row": "front", "lane": 0 },
+				{ "spirit": "thunder_drake", "level": 22, "frame": "conduit", "arms": "cannon", "legs": "pillar", "material": "fulgurite", "sigil": "", "row": "back", "lane": 2 },
+				{ "spirit": "rime_ogre", "level": 22, "frame": "bulwark", "arms": "hammer", "legs": "tower", "material": "ice", "sigil": "", "row": "front", "lane": 2 }
+			],
+			"rewards": { "materials": ["tidepearl"] },
+			"challenges": [
+				{"id": "light_bare", "name": "Unadorned Lamp", "text": "Win with no golem carrying a sigil.", "rules": {"no_sigils": true}, "rewards": {}},
+				{"id": "light_whole", "name": "Keeper's Watch", "text": "Win with no golem falling.", "rules": {"no_falls": true}, "rewards": {}}
+			]
+		},
+		{
+			"id": "shore_wreck",
+			"name": "Wreck of the Gale",
+			"text": "A storm-ship broken on the rocks. Slag brutes have made its hull a fort and strike back at every blow.",
+			"map_pos": [560, 200],
+			"landmark": "hut",
+			"requires": ["shore_light"],
+			"seed": 1004,
+			"enemies": [
+				{ "spirit": "slag_brute", "level": 22, "frame": "bulwark", "arms": "shield", "legs": "pillar", "material": "bronze", "sigil": "thorn_crest", "row": "front", "lane": 1 },
+				{ "spirit": "slag_brute", "level": 22, "frame": "colossus", "arms": "hammer", "legs": "pillar", "material": "stone", "sigil": "", "row": "front", "lane": 0 },
+				{ "spirit": "cinder_mote", "level": 21, "frame": "conduit", "arms": "lantern", "legs": "pillar", "material": "obsidian", "sigil": "ember_sigil", "row": "back", "lane": 1 },
+				{ "spirit": "slag_brute", "level": 21, "frame": "bulwark", "arms": "aegis", "legs": "tower", "material": "bronze", "sigil": "", "row": "front", "lane": 2 },
+				{ "spirit": "ash_hound", "level": 21, "frame": "strider", "arms": "bow", "legs": "skates", "material": "obsidian", "sigil": "", "row": "back", "lane": 0 },
+				{ "spirit": "cinder_mote", "level": 21, "frame": "strider", "arms": "bow", "legs": "pillar", "material": "wood", "sigil": "", "row": "back", "lane": 2 }
+			],
+			"rewards": {},
+			"challenges": [
+				{"id": "wreck_magic", "name": "Spellbound Salvage", "text": "Win with every golem using magical arms.", "rules": {"attack_kind": "magical"}, "rewards": {}},
+				{"id": "wreck_four", "name": "Salvage Crew", "text": "Win with four golems or fewer.", "rules": {"max_golems": 4}, "rewards": {}}
+			]
+		},
+		{
+			"id": "shore_reef",
+			"name": "Burning Reef",
+			"text": "Coral that smoulders below the waterline. The Kiln Tyrant's kin have come down to the sea, and the steam hides them.",
+			"map_pos": [690, 330],
+			"landmark": "kiln",
+			"requires": ["shore_wreck"],
+			"seed": 1005,
+			"enemies": [
+				{ "spirit": "kiln_tyrant", "level": 23, "frame": "bulwark", "arms": "flail", "legs": "pillar", "material": "obsidian", "sigil": "", "row": "front", "lane": 1 },
+				{ "spirit": "brine_sprite", "level": 23, "frame": "conduit", "arms": "cannon", "legs": "pillar", "material": "ice", "sigil": "", "row": "back", "lane": 1 },
+				{ "spirit": "cinder_mote", "level": 23, "frame": "conduit", "arms": "cannon", "legs": "pillar", "material": "obsidian", "sigil": "ember_sigil", "row": "back", "lane": 0 },
+				{ "spirit": "slag_brute", "level": 22, "frame": "bulwark", "arms": "shield", "legs": "pillar", "material": "bronze", "sigil": "", "row": "front", "lane": 0 },
+				{ "spirit": "ash_hound", "level": 22, "frame": "strider", "arms": "twin_blades", "legs": "skates", "material": "obsidian", "sigil": "", "row": "front", "lane": 2 },
+				{ "spirit": "frost_wisp", "level": 22, "frame": "conduit", "arms": "cannon", "legs": "pillar", "material": "ice", "sigil": "", "row": "back", "lane": 2 }
+			],
+			"rewards": {},
+			"challenges": [
+				{"id": "reef_fire", "name": "Fight Fire with Water", "text": "Win with only Water and Nature spirits.", "rules": {"only_elements": ["water", "nature"]}, "rewards": {}},
+				{"id": "reef_pearl", "name": "Pearl in the Fire", "text": "Win with a golem in a Tidepearl body.", "rules": {"require": {"material": "tidepearl"}}, "rewards": {}}
+			]
+		},
+		{
+			"id": "shore_deep",
+			"name": "The Drowned Throne",
+			"text": "Under the last wave the Fen Mother and the Crag Sovereign hold court together: one soaks your whole team, the other draws every blow and wards the rest when it is worn down.",
+			"map_pos": [770, 175],
+			"landmark": "vault",
+			"requires": ["shore_reef"],
+			"seed": 1006,
+			"boss": true,
+			"enemies": [
+				{ "spirit": "crag_sovereign", "level": 23, "frame": "colossus", "arms": "aegis", "legs": "pillar", "material": "stone", "sigil": "guard_bell", "row": "front", "lane": 1 },
+				{ "spirit": "fen_mother", "level": 22, "frame": "conduit", "arms": "lantern", "legs": "pillar", "material": "bogwood", "sigil": "mire_lantern", "row": "back", "lane": 1 },
+				{ "spirit": "frost_wisp", "level": 21, "frame": "conduit", "arms": "cannon", "legs": "pillar", "material": "ice", "sigil": "frost_sigil", "row": "back", "lane": 0 },
+				{ "spirit": "rime_ogre", "level": 21, "frame": "bulwark", "arms": "shield", "legs": "pillar", "material": "ice", "sigil": "", "row": "front", "lane": 0 },
+				{ "spirit": "volt_shade", "level": 21, "frame": "conduit", "arms": "storm_staff", "legs": "pillar", "material": "fulgurite", "sigil": "", "row": "back", "lane": 2 },
+				{ "spirit": "bog_lurker", "level": 21, "frame": "bulwark", "arms": "hammer", "legs": "tower", "material": "bogwood", "sigil": "", "row": "front", "lane": 2 }
+			],
+			"rewards": { "sigils": ["tidal_crest"] },
+			"challenges": [
+				{"id": "deep_calm", "name": "Still Water", "text": "Defeat the Drowned Throne with no golem falling.", "rules": {"no_falls": true}, "rewards": {}},
+				{"id": "deep_five", "name": "Five Beneath the Wave", "text": "Win with five golems or fewer.", "rules": {"max_golems": 5}, "rewards": {}}
+			],
+			"clear_text": "The Drowned Throne breaks and the tide goes out further than anyone has seen. More regions are not built yet: keep refining builds, replaying stages and running the Crucible."
+		}
+	]
+}

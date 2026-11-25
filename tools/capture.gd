@@ -105,6 +105,7 @@ func _late_game() -> void:
 	await frames(10)
 	await shot("07_journal")
 	main.progression.challenges.append_array(main.catalog.challenges.keys().slice(0, 12))
+	main.progression.refresh_achievements()
 	main.show_codex()
 	await frames(4)
 	main.screen._show("Achievements")

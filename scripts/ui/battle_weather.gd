@@ -38,6 +38,8 @@ func _draw() -> void:
 			_snow(t, bottom)
 		"storm":
 			_storm(t, horizon, bottom, pal)
+		"shore":
+			_shore(t, horizon, bottom, pal)
 		"crucible":
 			_crucible(t, horizon)
 		_:
@@ -59,6 +61,18 @@ func _spores(t: float, horizon: float, bottom: float, color: Color) -> void:
 		var r: float = 1.2 + 1.4 * _h(i, 6)
 		draw_circle(Vector2(x, y), r * 3.0, Color(color, alpha * 0.15))
 		draw_circle(Vector2(x, y), r, Color(color, alpha))
+
+
+## Sea mist rolling in low, and spray drifting up off the surf.
+func _shore(t: float, horizon: float, bottom: float, pal: Dictionary) -> void:
+	var depth: float = bottom - horizon
+	for i in range(4):
+		var x: float = fposmod(_h(i, 1) * size.x - t * (10.0 + 6.0 * _h(i, 2)), size.x + 600.0) - 300.0
+		Backdrop.ellipse(self, Vector2(x, horizon + depth * (0.05 + 0.22 * i)), 280, 16 + 6 * i, Color(pal.haze, 0.03))
+	for i in range(28):
+		var rise: float = fposmod(t * (0.08 + 0.05 * _h(i, 3)) + _h(i, 4), 1.0)
+		var at := Vector2(_h(i, 5) * size.x + sin(t + i) * 6.0, horizon + 4.0 - rise * 90.0)
+		draw_circle(at, 1.2 + _h(i, 6), Color(pal.haze, 0.25 * (1.0 - rise)))
 
 
 func _fen(t: float, horizon: float, bottom: float, pal: Dictionary) -> void:

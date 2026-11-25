@@ -1,10 +1,10 @@
 extends RefCounted
 ## The achievement catalog (data/achievements.json): each entry names one
-## record in the progression that only ever grows (challenges met, regions
-## mastered, feats, Crucible milestones, spirits with you, stages won or the
-## New Game+ cycle). So an achievement, once unlocked, stays unlocked with no
-## saved state of its own, and a store's achievements (Steam) later are only a
-## mapping from these ids.
+## record in the progression (challenges met, regions mastered, feats,
+## Crucible milestones, spirits with you, stages won or the New Game+ cycle).
+## The progression keeps each one once it is met (refresh_achievements), since
+## a New Game+ clears the stages won; a store's achievements (Steam) later are
+## only a mapping from these ids.
 
 const Catalog = preload("res://scripts/core/catalog.gd")
 const Challenges = preload("res://scripts/core/challenges.gd")
@@ -74,11 +74,12 @@ static func _when_problem(catalog: Catalog, when: Dictionary) -> String:
 static func met(catalog: Catalog, progression: RefCounted, entry: Dictionary) -> bool:
 	var kind: String = entry.when.keys()[0]
 	var value: Variant = entry.when[kind]
-	# A New Game+ began only after every stage fell once.
+	# A New Game+ began only after the finale fell, and every stage before it.
 	var past: bool = int(progression.cycle) > 0
 	match kind:
 		"stage":
-			return past or value in progression.cleared
+			var before_finale: bool = int(catalog.stage_region[value]) <= int(catalog.stage_region[catalog.finale_id])
+			return (past and before_finale) or value in progression.cleared
 		"stages":
 			return past or progression.cleared.size() >= int(value)
 		"challenges":

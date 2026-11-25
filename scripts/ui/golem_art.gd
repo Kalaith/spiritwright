@@ -23,6 +23,7 @@ const MATERIALS: Dictionary = {
 	"bogwood": {"base": Color("5a5238"), "trim": Color("342f20"), "fill_alpha": 1.0},
 	"obsidian": {"base": Color("463c58"), "trim": Color("241e30"), "fill_alpha": 1.0},
 	"fulgurite": {"base": Color("d6c48e"), "trim": Color("8a7646"), "fill_alpha": 1.0},
+	"tidepearl": {"base": Color("ddd8cc"), "trim": Color("7f9aa4"), "fill_alpha": 1.0},
 }
 const HIP_Y: float = -34.0
 const SHOULDER_Y: Dictionary = {"bulwark": -84.0, "strider": -86.0, "conduit": -80.0, "colossus": -96.0}
@@ -222,6 +223,18 @@ func _texture(q: Array) -> void:
 				vein.append(quad(q, 0.2 + (0.25 if i % 2 == 0 else 0.0) + i * 0.06, 0.05 + i * 0.15))
 			_mark(vein, Color(Color("fff2a8"), 0.5 + 0.4 * sin(time * 6.0)), 1.8)
 			_mark([quad(q, 0.0, 0.7), quad(q, 1.0, 0.7)], dark, 1.5)
+		"tidepearl":
+			# Nacre: curved bands that shift between rose and sea-green.
+			for i in range(3):
+				var v: float = 0.25 + i * 0.25
+				var band: Array = []
+				for k in range(7):
+					var u: float = k / 6.0
+					band.append(quad(q, u, v + 0.06 * sin(u * PI)))
+				var tint: Color = Color("f2c6d0").lerp(Color("a8f0dc"), 0.5 + 0.5 * sin(time * 1.6 + i * 1.3))
+				_mark(band, Color(tint, 0.55), 1.6)
+			var gleam: Vector2 = quad(q, 0.3, 0.3)
+			ci.draw_circle(_p(gleam.x, gleam.y), 2.6 * s, _c(Color(Color.WHITE, 0.6)))
 		"crystal":
 			var tip: Vector2 = quad(q, 0.5, 1.15)
 			for u in [0.0, 0.3, 0.7, 1.0]:

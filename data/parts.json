@@ -324,6 +324,18 @@
 			"name": "Tempest Eye",
 			"text": "Mastery of the Storm Crown. At the start of each turn, lightning strikes every enemy for 2 + a quarter of MAG; attacks Expose the target for 1 turn.",
 			"effects": [{ "on": "turn_start", "do": "damage", "flat": 2, "stat": "mag", "fraction": 0.25, "to": "enemies" }, { "on": "hit", "do": "status", "status": "expose", "amount": 1, "to": "target" }]
+		},
+		{
+			"id": "tidal_crest",
+			"name": "Tidal Crest",
+			"text": "Attacks leave the target Soaked for 2 turns; when struck, gains 3 Ward.",
+			"effects": [{ "on": "hit", "do": "status", "status": "soaked", "amount": 2, "to": "target" }, { "on": "hurt", "do": "ward", "flat": 3, "to": "self" }]
+		},
+		{
+			"id": "tidewarden_pearl",
+			"name": "Tidewarden's Pearl",
+			"text": "Mastery of the Shattered Shore. At the start of battle the whole team gains 5 Ward; at the start of each turn, the most wounded ally heals 2 + a quarter of MAG.",
+			"effects": [{ "on": "battle_start", "do": "ward", "flat": 5, "to": "team" }, { "on": "turn_start", "do": "heal", "flat": 2, "stat": "mag", "fraction": 0.25, "to": "wounded" }]
 		}
 	],
 	"materials": [
@@ -543,6 +555,35 @@
 					"text": "Wind howls through the fused tubes: SPD +2, and every hit slows the target (-20 gauge).",
 					"stats": { "spd": 2 },
 					"effects": [{ "on": "hit", "do": "haste", "flat": -20, "to": "target" }]
+				}
+			}
+		},
+		{
+			"id": "tidepearl",
+			"name": "Tidepearl",
+			"text": "Nacre grown over drowned stone on the Shattered Shore. Shrugs off magic and spray, but it is heavy.",
+			"stats": { "res": 3, "hp": 6, "spd": -1 },
+			"reactions": {
+				"echo": {
+					"id": "echoing_pearl",
+					"name": "Echoing Pearl",
+					"text": "Starts each battle with 6 Ward.",
+					"stats": {},
+					"effects": [{ "on": "battle_start", "do": "ward", "flat": 6, "to": "self" }]
+				},
+				"water": {
+					"id": "pearl_tide",
+					"name": "Pearl Tide",
+					"text": "The sea knows its own: RES +2, and heals 3 HP at the start of each of its turns.",
+					"stats": { "res": 2 },
+					"effects": [{ "on": "turn_start", "do": "heal", "flat": 3, "to": "self" }]
+				},
+				"nature": {
+					"id": "coral_bloom",
+					"name": "Coral Bloom",
+					"text": "Coral takes root in the nacre: HP +8, and Regen for 3 turns as battle begins.",
+					"stats": { "hp": 8 },
+					"effects": [{ "on": "battle_start", "do": "status", "status": "regen", "amount": 3, "to": "self" }]
 				}
 			}
 		}

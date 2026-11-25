@@ -160,7 +160,7 @@
 				{"id": "crown_calm", "name": "Eye of Calm", "text": "Defeat the Storm Sovereign with no golem falling.", "rules": {"no_falls": true}, "rewards": {}},
 				{"id": "crown_five", "name": "Five Against the Storm", "text": "Win with five golems or fewer.", "rules": {"max_golems": 5}, "rewards": {}}
 			],
-			"clear_text": "The Storm Sovereign is stilled and the sky clears over every region. More regions are not built yet: keep refining builds and replaying stages."
+			"clear_text": "The Storm Sovereign is stilled and the sky clears over every region. Past the summit the mountain falls away to the sea: the Shattered Shore is open."
 		}
 	]
 }

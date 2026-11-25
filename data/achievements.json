@@ -50,6 +50,14 @@
 			}
 		},
 		{
+			"id": "boss_shore",
+			"name": "Tide Turner",
+			"text": "Break the Drowned Throne on the Shattered Shore.",
+			"when": {
+				"stage": "shore_deep"
+			}
+		},
+		{
 			"id": "new_game_plus",
 			"name": "The Road Again",
 			"text": "Begin New Game+.",
@@ -90,11 +98,11 @@
 			}
 		},
 		{
-			"id": "challenges_60",
+			"id": "challenges_all",
 			"name": "Every Rule Kept",
-			"text": "Meet 60 optional challenges.",
+			"text": "Meet all 72 optional challenges.",
 			"when": {
-				"challenges": 60
+				"challenges": 72
 			}
 		},
 		{
@@ -143,6 +151,14 @@
 			"text": "Meet every challenge in the Storm Crown.",
 			"when": {
 				"mastery": "storm"
+			}
+		},
+		{
+			"id": "mastery_shore",
+			"name": "Tidewarden",
+			"text": "Meet every challenge on the Shattered Shore.",
+			"when": {
+				"mastery": "shore"
 			}
 		},
 		{

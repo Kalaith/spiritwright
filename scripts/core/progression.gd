@@ -38,6 +38,9 @@ var run: Dictionary = {}
 ## Ids of every Codex challenge and feat ever met, across all playthroughs.
 var challenges: Array = []
 var feats: Array = []
+## Achievement ids unlocked, kept once earned (see achievements.gd and
+## refresh_achievements): a New Game+ clears stages, never these.
+var achievements: Array = []
 ## The Shifting Crucible: the run in progress, records and milestones.
 var crucible := CrucibleRecord.new()
 ## The save on disk: staged writes, a backup, recovery from it, and a damaged
@@ -84,6 +87,7 @@ func new_game() -> void:
 	_reset_run()
 	challenges = []
 	feats = []
+	achievements = []
 	crucible = CrucibleRecord.new()
 
 
@@ -118,7 +122,7 @@ func save_game() -> bool:
 func to_dict() -> Dictionary:
 	return {"schema": SAVE_SCHEMA, "spirits": spirits, "unlocks": unlocks, "team": team,
 		"cores": cores, "cleared": cleared, "battles": battles, "cycle": cycle, "run": run,
-		"challenges": challenges, "feats": feats, "crucible": crucible.to_dict()}
+		"challenges": challenges, "feats": feats, "crucible": crucible.to_dict(), "achievements": achievements}
 
 
 func migrate(data: Variant) -> Variant:
@@ -157,9 +161,20 @@ func _apply(data: Dictionary) -> void:
 	feats = data.feats.map(func(id): return String(id))
 	crucible = CrucibleRecord.new()
 	crucible.apply(data.crucible)
+	achievements = data.achievements.map(func(id): return String(id))
 	# A save may have met a region's challenges before its mastery existed.
 	for region in catalog.regions().filter(func(r): return Challenges.mastered(r, challenges)):
 		_grant(region.mastery.rewards, [])
+	# ...or earned an achievement before it was listed.
+	refresh_achievements()
+
+
+## Adds every achievement the records now meet to `achievements` and returns
+## the ones that were not there before.
+func refresh_achievements() -> Array:
+	var fresh: Array = Achievements.newly(achievements, Achievements.unlocked(catalog, self))
+	achievements.append_array(fresh)
+	return fresh
 
 
 func stage_state(stage_id: String) -> String:
@@ -263,7 +278,6 @@ func set_slot(slot: int, key: String, value: String) -> bool:
 ## a win counts as nobody falling and a defeat as the whole team falling.
 func apply_battle(stage: Dictionary, outcome: String, units: Array = []) -> Dictionary:
 	battles += 1
-	var unlocked_before: Array = Achievements.unlocked(catalog, self)
 	var won: bool = outcome == "win"
 	var in_reach: Array = feats_in_reach()
 	_record_run(won, units)
@@ -305,7 +319,7 @@ func apply_battle(stage: Dictionary, outcome: String, units: Array = []) -> Dict
 				feats.append(id)
 				report.feats.append(id)
 				_grant(catalog.feats[id].get("rewards", {}), report.rewards)
-	report["achievements"] = Achievements.newly(unlocked_before, Achievements.unlocked(catalog, self))
+	report["achievements"] = refresh_achievements()
 	return report
 
 
@@ -368,9 +382,11 @@ func playthrough_complete() -> bool:
 func start_new_game_plus() -> bool:
 	if not campaign_complete():
 		return false
+	refresh_achievements()
 	cycle += 1
 	cleared = []
 	_reset_run()
+	refresh_achievements()
 	return true
 
 
@@ -465,9 +481,8 @@ func start_crucible(mode: String, tier_id: String, seed: int) -> bool:
 ## Applies a Crucible battle's result (no XP: both sides fought at the tier's
 ## level) and grants any spirit a milestone brings. See CrucibleRecord.apply_result.
 func apply_crucible(outcome: String) -> Dictionary:
-	var unlocked_before: Array = Achievements.unlocked(catalog, self)
 	var report: Dictionary = crucible.apply_result(catalog, outcome, _grant)
-	report["achievements"] = Achievements.newly(unlocked_before, Achievements.unlocked(catalog, self))
+	report["achievements"] = refresh_achievements()
 	return report
 
 

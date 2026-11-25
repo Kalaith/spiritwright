@@ -79,3 +79,18 @@ func tour() -> void:
 	main.screen._show("Challenges")
 	await frames(10)
 	await shot("codex_challenges_1080")
+	# The sixth region, past the Storm Crown: every earlier stage cleared.
+	for id in main.catalog.stages:
+		if not id.begins_with("shore_") and not id in main.progression.cleared:
+			main.progression.cleared.append(id)
+	main.selected_stage = "shore_strand"
+	main.show_map()
+	await seconds(1.0)
+	await shot("map_shore_1080")
+	# Its battleground: the sea horizon, the mist and the spray; Pyra in Tidepearl.
+	main.progression.unlocks.materials.append("tidepearl")
+	main.progression.set_slot(0, "material", "tidepearl")
+	main.start_battle("shore_strand")
+	main.screen._leave_in = INF
+	await seconds(1.5)
+	await shot("battle_shore")

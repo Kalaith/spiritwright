@@ -26,8 +26,9 @@ const BUILD_CELLS: Array[String] = ["front:1", "back:1", "front:0", "front:2", "
 ## Schema 6 predates the Codex: no challenge or feat has been met yet.
 ## Schema 7 predates the Crucible and Restless spirits: no run, no records, and
 ## no spirit remembers its last build.
-## Schema 8 predates resonance: each spirit has fought once in the frame it
-## last wore (if any), and a locked Crucible team carries the same.
+## Schema 8 predates resonance and kept achievements: each spirit has fought
+## once in the frame it last wore (if any), a locked Crucible team carries the
+## same, and the achievements its records meet are worked out when it loads.
 static func migrate(catalog: Catalog, data: Variant) -> Variant:
 	if not data is Dictionary or not data.get("spirits") is Dictionary:
 		return data
@@ -103,6 +104,7 @@ static func _from_7(data: Dictionary) -> Variant:
 
 
 static func _from_8(data: Dictionary) -> Variant:
+	data["achievements"] = []
 	for id in data.spirits:
 		var entry: Variant = data.spirits[id]
 		if entry is Dictionary:
@@ -177,6 +179,8 @@ static func valid(catalog: Catalog, data: Variant) -> bool:
 	if data.team.size() + int(data.cores) > int(catalog.num("team_size")):
 		return false
 	if not data.get("crucible") is Dictionary or not _valid_crucible(catalog, data, data.crucible):
+		return false
+	if not data.get("achievements") is Array or data.achievements.any(func(id): return not catalog.achievements.has(String(id))):
 		return false
 	return valid_team(catalog, data, data.team)
 

@@ -4,6 +4,7 @@ extends RefCounted
 ## tiered walls. Positions are fractions of the width; heights are in pixels.
 
 const Backdrop = preload("res://scripts/ui/battle_backdrop.gd")
+const Style = preload("res://scripts/ui/style.gd")
 
 ## [x fraction, width, height, broken-top tilt]
 const COLUMNS: Array = [[0.05, 34, 120, 8], [0.17, 26, 70, -6], [0.31, 30, 140, 0], [0.44, 22, 52, 10],
@@ -30,6 +31,8 @@ static func draw(ci: CanvasItem, area: Vector2, horizon: float, scene: String, p
 			_frost(ci, area, horizon, pal, rng)
 		"storm":
 			_storm(ci, area, horizon, pal, rng)
+		"shore":
+			_shore(ci, area, horizon, pal, rng)
 		"crucible":
 			_crucible(ci, area, horizon, pal)
 		_:
@@ -179,6 +182,33 @@ static func _frost(ci: CanvasItem, area: Vector2, horizon: float, pal: Dictionar
 			var w: float = h * (0.36 - k * 0.09)
 			ci.draw_colored_polygon(PackedVector2Array([Vector2(at.x - w, y), Vector2(at.x + w, y), Vector2(at.x, y - h * 0.5)]), pine)
 		ci.draw_line(at + Vector2(-h * 0.2, -h * 0.66), at + Vector2(0, -h * 0.84), Color(pal.edge, 0.5), 1.5)
+
+
+## The Shattered Shore: a flat grey sea under a low sky, sea stacks standing
+## out of it, a drowned lighthouse far off and lines of surf.
+static func _shore(ci: CanvasItem, area: Vector2, horizon: float, pal: Dictionary, rng: RandomNumberGenerator) -> void:
+	var sea_top: float = horizon - 46.0
+	Backdrop.gradient(ci, Rect2(0, sea_top, area.x, horizon - sea_top + 2), Color(pal.far), Color(pal.near))
+	Backdrop.gradient(ci, Rect2(0, sea_top - 30, area.x, 30), Color(pal.haze, 0.0), Color(pal.haze, 0.08))
+	for i in range(9):
+		var y: float = sea_top + 6.0 + i * 4.6
+		for k in range(6):
+			var x: float = rng.randf_range(-40, area.x)
+			ci.draw_line(Vector2(x, y), Vector2(x + rng.randf_range(30, 90), y), Color(pal.haze, 0.05 + i * 0.008), 1.5)
+	var stack: Color = Color(pal.near).darkened(0.2)
+	for spec in [[0.08, 70, 34], [0.21, 40, 20], [0.66, 96, 40], [0.9, 54, 26]]:
+		var base := Vector2(area.x * spec[0], horizon + 2)
+		var h: float = spec[1]
+		var w: float = spec[2]
+		ci.draw_colored_polygon(PackedVector2Array([base + Vector2(-w, 0), base + Vector2(-w * 0.7, -h * 0.7),
+			base + Vector2(-w * 0.3, -h), base + Vector2(w * 0.4, -h * 0.9), base + Vector2(w * 0.8, -h * 0.4), base + Vector2(w, 0)]), stack)
+		ci.draw_line(base + Vector2(-w - 8, 0), base + Vector2(w + 8, 0), Color(pal.haze, 0.25), 2.0)
+	# The drowned lighthouse, its lamp still burning green.
+	var light := Vector2(area.x * 0.42, sea_top + 4)
+	ci.draw_colored_polygon(PackedVector2Array([light + Vector2(-9, 0), light + Vector2(-6, -58), light + Vector2(6, -58), light + Vector2(9, 0)]), stack)
+	ci.draw_rect(Rect2(light + Vector2(-8, -66), Vector2(16, 8)), stack)
+	Style.radial(ci, light + Vector2(0, -62), 26.0, Color("7cf0c8", 0.35))
+	ci.draw_circle(light + Vector2(0, -62), 3.0, Color("b8ffe8"))
 
 
 static func _storm(ci: CanvasItem, area: Vector2, horizon: float, pal: Dictionary, rng: RandomNumberGenerator) -> void:

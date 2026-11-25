@@ -3,14 +3,13 @@ extends RefCounted
 ## as a card, unlocked ones ticked in green, the rest saying what they need.
 
 const Style = preload("res://scripts/ui/style.gd")
-const Achievements = preload("res://scripts/core/achievements.gd")
 const ChallengeCard = preload("res://scripts/ui/challenge_card.gd")
 
 
 static func fill(into: VBoxContainer, catalog: RefCounted, progression: RefCounted, columns: int) -> void:
-	var unlocked: Array = Achievements.unlocked(catalog, progression)
+	var unlocked: Array = progression.achievements
 	into.add_child(Style.label("Achievements  %d of %d" % [unlocked.size(), catalog.achievements.size()], 20, Style.GOLD))
-	into.add_child(Style.wrapped("Each one follows a record that only grows: stages won, challenges met, regions mastered, feats, Crucible milestones and the spirits with you. Once unlocked, an achievement stays unlocked.", 14))
+	into.add_child(Style.wrapped("Each one follows your records: stages won, challenges met, regions mastered, feats, Crucible milestones and the spirits with you. Once unlocked, an achievement stays unlocked, through New Game+ too.", 14))
 	var grid := GridContainer.new()
 	grid.columns = columns
 	grid.add_theme_constant_override("h_separation", 12)

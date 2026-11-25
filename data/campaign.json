@@ -11,5 +11,5 @@
 		{"id": "feat_flawless", "name": "Flawless Road", "text": "Clear every stage of one playthrough without losing a single battle.", "rules": {"no_losses": true}, "rewards": {}, "extreme": true},
 		{"id": "feat_second_road", "name": "The Second Road", "text": "Clear every stage of a New Game+ playthrough.", "rules": {"min_cycle": 1}, "rewards": {}}
 	],
-	"regions": ["ruins", "fen", "steppe", "frost", "storm"]
+	"regions": ["ruins", "fen", "steppe", "frost", "storm", "shore"]
 }
