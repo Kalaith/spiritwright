@@ -11,6 +11,7 @@ const Challenges = preload("res://scripts/core/challenges.gd")
 const Experience = preload("res://scripts/core/experience.gd")
 const Crucible = preload("res://scripts/core/crucible.gd")
 const CrucibleRecord = preload("res://scripts/core/crucible_record.gd")
+const Achievements = preload("res://scripts/core/achievements.gd")
 const SAVE_SCHEMA: int = SaveSchema.VERSION
 const BUILD_CELLS: Array[String] = SaveSchema.BUILD_CELLS
 const RUN_KEYS: Array[String] = SaveSchema.RUN_KEYS
@@ -258,6 +259,7 @@ func set_slot(slot: int, key: String, value: String) -> bool:
 ## a win counts as nobody falling and a defeat as the whole team falling.
 func apply_battle(stage: Dictionary, outcome: String, units: Array = []) -> Dictionary:
 	battles += 1
+	var unlocked_before: Array = Achievements.unlocked(catalog, self)
 	var won: bool = outcome == "win"
 	var in_reach: Array = feats_in_reach()
 	_record_run(won, units)
@@ -298,6 +300,7 @@ func apply_battle(stage: Dictionary, outcome: String, units: Array = []) -> Dict
 				feats.append(id)
 				report.feats.append(id)
 				_grant(catalog.feats[id].get("rewards", {}), report.rewards)
+	report["achievements"] = Achievements.newly(unlocked_before, Achievements.unlocked(catalog, self))
 	return report
 
 
@@ -449,7 +452,10 @@ func start_crucible(mode: String, tier_id: String, seed: int) -> bool:
 ## Applies a Crucible battle's result (no XP: both sides fought at the tier's
 ## level) and grants any spirit a milestone brings. See CrucibleRecord.apply_result.
 func apply_crucible(outcome: String) -> Dictionary:
-	return crucible.apply_result(catalog, outcome, _grant)
+	var unlocked_before: Array = Achievements.unlocked(catalog, self)
+	var report: Dictionary = crucible.apply_result(catalog, outcome, _grant)
+	report["achievements"] = Achievements.newly(unlocked_before, Achievements.unlocked(catalog, self))
+	return report
 
 
 func set_crucible_title(id: String) -> bool:

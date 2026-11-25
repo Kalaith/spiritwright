@@ -13,7 +13,8 @@ const SpiritCard = preload("res://scripts/ui/codex_spirit_card.gd")
 const Journal = preload("res://scripts/ui/codex_journal.gd")
 const Challenges = preload("res://scripts/core/challenges.gd")
 const ChallengeCard = preload("res://scripts/ui/challenge_card.gd")
-const TABS: Array[String] = ["Spirits", "Challenges", "Feats", "Crucible"]
+const CodexAchievements = preload("res://scripts/ui/codex_achievements.gd")
+const TABS: Array[String] = ["Spirits", "Challenges", "Feats", "Crucible", "Achievements"]
 
 var catalog: RefCounted
 var progression: RefCounted
@@ -97,6 +98,8 @@ func _show(tab_name: String) -> void:
 			_feats()
 		"Crucible":
 			_crucible()
+		"Achievements":
+			CodexAchievements.fill(_content, catalog, progression, 3 if size.x >= 1500 else 2)
 
 
 ## Spirit cards abreast: four at the standard size, fewer when a larger

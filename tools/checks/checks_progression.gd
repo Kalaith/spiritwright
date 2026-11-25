@@ -109,3 +109,32 @@ func check_save_safety():
 	_check("a new game keeps the old laboratory as .previous", restart.storage.keep_previous()
 		and FileAccess.file_exists(restart.save_path + ".previous"))
 	return verdict()
+
+
+## Achievements follow growing records: a first win, challenges met, New Game+;
+## a battle reports what it just unlocked, and nothing locks again.
+func check_achievements():
+	const Achievements = preload("res://scripts/core/achievements.gd")
+	var progression := _fresh()
+	_check("the catalog lists achievements", catalog.achievements.size() >= 20)
+	_check("a new game has none", Achievements.unlocked(catalog, progression).is_empty())
+	var report: Dictionary = progression.apply_battle(catalog.stages["ruins_gate"], "win")
+	_check("a first win unlocks First Spark", "first_win" in report.achievements)
+	report = progression.apply_battle(catalog.stages["ruins_gate"], "win")
+	_check("a replay unlocks nothing new", report.achievements.is_empty())
+	progression.challenges.append(catalog.challenges.keys()[0])
+	_check("one challenge met counts", "challenges_1" in Achievements.unlocked(catalog, progression))
+	for region in catalog.regions():
+		for stage in region.stages:
+			if not stage.id in progression.cleared:
+				progression.cleared.append(stage.id)
+	_check("the finale counts", "finale" in Achievements.unlocked(catalog, progression))
+	var before: Array = Achievements.unlocked(catalog, progression)
+	_check("New Game+ begins", progression.start_new_game_plus())
+	var after: Array = Achievements.unlocked(catalog, progression)
+	_check("New Game+ keeps every unlock", before.all(func(id): return id in after))
+	_check("New Game+ unlocks The Road Again", "new_game_plus" in Achievements.newly(before, after))
+	progression.crucible.milestones.append("crucible_initiate")
+	_check("a Crucible milestone counts", "crucible_initiate" in Achievements.unlocked(catalog, progression))
+	_check("every spirit is not yet with you", not "spirits_all" in after)
+	return verdict()

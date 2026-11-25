@@ -71,6 +71,9 @@ func _ready() -> void:
 		CrucibleLines.fill(column, catalog, report)
 	else:
 		_campaign_lines(column)
+	for id in report.get("achievements", []):
+		var entry: Dictionary = catalog.achievements[id]
+		column.add_child(Style.wrapped("Achievement unlocked!  %s: %s" % [entry.name, entry.text], 17, Style.GOLD))
 	if not save_error.is_empty():
 		column.add_child(Style.wrapped(save_error, 14, Style.BAD))
 	var buttons := Style.hbox(10)
@@ -96,7 +99,7 @@ func _play_rewards() -> void:
 		return
 	var cue: String = ""
 	var rewards: Array = report.get("rewards", [])
-	if not report.get("challenges", []).is_empty() or not report.get("feats", []).is_empty() 			or not report.get("masteries", []).is_empty() or not report.get("milestones", []).is_empty() or not rewards.is_empty():
+	if not report.get("challenges", []).is_empty() or not report.get("feats", []).is_empty() 			or not report.get("masteries", []).is_empty() or not report.get("milestones", []).is_empty() or not rewards.is_empty() 			or not report.get("achievements", []).is_empty():
 		cue = "unlock"
 	if rewards.any(func(r: Dictionary) -> bool: return r.kind == "spirits"):
 		cue = "join"

@@ -70,6 +70,10 @@ var feats: Dictionary = {}
 var crucible: Dictionary = {}
 var crucible_encounters: Dictionary = {}
 var crucible_index: Dictionary = {"tiers": {}, "milestones": {}, "finishes": {}, "titles": {}}
+## achievements.json as loaded, and each achievement by id in its order
+## (see achievements.gd).
+var achievement_data: Dictionary = {}
+var achievements: Dictionary = {}
 var errors: Array[String] = []
 
 
@@ -82,6 +86,7 @@ func load_all() -> bool:
 	var part_data: Dictionary = JsonIO.read_object("res://data/parts.json", errors, 1)
 	campaign = JsonIO.read_object("res://data/campaign.json", errors, 1)
 	crucible = JsonIO.read_object("res://data/crucible.json", errors, 1)
+	achievement_data = JsonIO.read_object("res://data/achievements.json", errors, 1)
 	if not errors.is_empty():
 		return false
 	_load_regions()
@@ -105,6 +110,7 @@ func load_all() -> bool:
 		_validate_by_frame(spirits[id])
 	load("res://scripts/core/campaign_rules.gd").validate(self)
 	load("res://scripts/core/crucible_rules.gd").validate(self)
+	load("res://scripts/core/achievements.gd").validate(self)
 	_validate_balance()
 	for message in errors:
 		push_error("Spiritwright data: " + message)

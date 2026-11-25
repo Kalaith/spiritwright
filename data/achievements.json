@@ -1,0 +1,245 @@
+{
+	"schema_version": 1,
+	"achievements": [
+		{
+			"id": "first_win",
+			"name": "First Spark",
+			"text": "Win your first stage.",
+			"when": {
+				"stages": 1
+			}
+		},
+		{
+			"id": "boss_ruins",
+			"name": "Heart Unbound",
+			"text": "Defeat the boss of the Ancient Ruins.",
+			"when": {
+				"stage": "ruins_heart"
+			}
+		},
+		{
+			"id": "boss_fen",
+			"name": "Mire Breaker",
+			"text": "Defeat the boss of the Glimmer Fen.",
+			"when": {
+				"stage": "fen_mother"
+			}
+		},
+		{
+			"id": "boss_steppe",
+			"name": "Kiln Quencher",
+			"text": "Defeat the boss of the Ember Steppe.",
+			"when": {
+				"stage": "steppe_tyrant"
+			}
+		},
+		{
+			"id": "boss_frost",
+			"name": "Crag Climber",
+			"text": "Defeat the boss of the Frostspine Pass.",
+			"when": {
+				"stage": "frost_crag"
+			}
+		},
+		{
+			"id": "finale",
+			"name": "Crown Breaker",
+			"text": "Defeat the Storm Crown and finish the campaign.",
+			"when": {
+				"stage": "storm_crown"
+			}
+		},
+		{
+			"id": "new_game_plus",
+			"name": "The Road Again",
+			"text": "Begin New Game+.",
+			"when": {
+				"cycle": 1
+			}
+		},
+		{
+			"id": "new_game_plus_3",
+			"name": "Well-Worn Road",
+			"text": "Reach New Game+ 3.",
+			"when": {
+				"cycle": 3
+			}
+		},
+		{
+			"id": "challenges_1",
+			"name": "Rule Bender",
+			"text": "Meet an optional challenge.",
+			"when": {
+				"challenges": 1
+			}
+		},
+		{
+			"id": "challenges_10",
+			"name": "Challenger",
+			"text": "Meet 10 optional challenges.",
+			"when": {
+				"challenges": 10
+			}
+		},
+		{
+			"id": "challenges_30",
+			"name": "Taskmaster",
+			"text": "Meet 30 optional challenges.",
+			"when": {
+				"challenges": 30
+			}
+		},
+		{
+			"id": "challenges_60",
+			"name": "Every Rule Kept",
+			"text": "Meet 60 optional challenges.",
+			"when": {
+				"challenges": 60
+			}
+		},
+		{
+			"id": "extreme_challenge",
+			"name": "Against the Odds",
+			"text": "Meet an extreme challenge.",
+			"when": {
+				"extreme_challenges": 1
+			}
+		},
+		{
+			"id": "mastery_ruins",
+			"name": "Warden of the Ruins",
+			"text": "Meet every challenge in the Ancient Ruins.",
+			"when": {
+				"mastery": "ruins"
+			}
+		},
+		{
+			"id": "mastery_fen",
+			"name": "Keeper of the Fen",
+			"text": "Meet every challenge in the Glimmer Fen.",
+			"when": {
+				"mastery": "fen"
+			}
+		},
+		{
+			"id": "mastery_steppe",
+			"name": "Master of the Kilns",
+			"text": "Meet every challenge in the Ember Steppe.",
+			"when": {
+				"mastery": "steppe"
+			}
+		},
+		{
+			"id": "mastery_frost",
+			"name": "Lord of the Pass",
+			"text": "Meet every challenge in the Frostspine Pass.",
+			"when": {
+				"mastery": "frost"
+			}
+		},
+		{
+			"id": "mastery_storm",
+			"name": "Eye of the Storm",
+			"text": "Meet every challenge in the Storm Crown.",
+			"when": {
+				"mastery": "storm"
+			}
+		},
+		{
+			"id": "feat_unbroken",
+			"name": "Unbroken",
+			"text": "Clear every stage of one playthrough, every boss and the Storm Crown included, without a golem of yours ever falling in any battle.",
+			"when": {
+				"feat": "feat_unbroken"
+			}
+		},
+		{
+			"id": "feat_skeleton",
+			"name": "Skeleton Crew",
+			"text": "Clear every stage of one playthrough without ever fielding more than three golems.",
+			"when": {
+				"feat": "feat_skeleton"
+			}
+		},
+		{
+			"id": "feat_flawless",
+			"name": "Flawless Road",
+			"text": "Clear every stage of one playthrough without losing a single battle.",
+			"when": {
+				"feat": "feat_flawless"
+			}
+		},
+		{
+			"id": "feat_second_road",
+			"name": "The Second Road",
+			"text": "Clear every stage of a New Game+ playthrough.",
+			"when": {
+				"feat": "feat_second_road"
+			}
+		},
+		{
+			"id": "crucible_initiate",
+			"name": "Into the Fire",
+			"text": "Win three encounters in one Crucible run.",
+			"when": {
+				"crucible": "crucible_initiate"
+			}
+		},
+		{
+			"id": "crucible_champion",
+			"name": "Boss Royale",
+			"text": "Complete the Classic Royale: all six encounters and the final, with one team.",
+			"when": {
+				"crucible": "crucible_champion"
+			}
+		},
+		{
+			"id": "crucible_shifting",
+			"name": "Shifting Sands",
+			"text": "Complete a Shifting Royale.",
+			"when": {
+				"crucible": "crucible_shifting"
+			}
+		},
+		{
+			"id": "crucible_lean",
+			"name": "Lean Royale",
+			"text": "Complete any Royale with four golems or fewer.",
+			"when": {
+				"crucible": "crucible_lean"
+			}
+		},
+		{
+			"id": "crucible_master",
+			"name": "Master's Royale",
+			"text": "Complete any Royale at Master.",
+			"when": {
+				"crucible": "crucible_master"
+			}
+		},
+		{
+			"id": "spirits_10",
+			"name": "Kindred Spirits",
+			"text": "Have 10 spirits with you.",
+			"when": {
+				"spirits": 10
+			}
+		},
+		{
+			"id": "spirits_20",
+			"name": "Spirit Keeper",
+			"text": "Have 20 spirits with you.",
+			"when": {
+				"spirits": 20
+			}
+		},
+		{
+			"id": "spirits_all",
+			"name": "Every Spirit Answers",
+			"text": "Have every spirit with you.",
+			"when": {
+				"spirits": "all"
+			}
+		}
+	]
+}

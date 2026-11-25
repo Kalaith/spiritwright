@@ -41,9 +41,6 @@ listened to; the boot splash is set but has not been seen.
 - [ ] More Crucible encounters and finals; a third tier.
 - [ ] A sixth region, with its own material and mastery sigil.
 - [ ] A battle replay from a stage's seed, shareable as a team code.
-- [ ] An achievement catalog in data from the 60 challenges, 5 masteries, 4
-  feats and the Crucible milestones, with local unlocks, so a later Steam
-  hook-up is only a mapping.
 
 ---
 
