@@ -59,6 +59,17 @@ func tour() -> void:
 	main.screen.finished.emit()
 	await frames(10)
 	await shot("05_result")
+	main.show_replays("", main.TeamCode.encode(main.catalog, main.progression, "ruins_stair"))
+	await frames(10)
+	await shot("15_replay")
+	# Watched to its end, it comes back here saying how it went.
+	main.screen._watch()
+	main.screen._leave_in = INF
+	await seconds(0.5)
+	main.screen._skip()
+	main.screen.finished.emit()
+	await frames(10)
+	await shot("16_replay_done")
 	await _late_game()
 	main.open_settings()
 	await frames(10)

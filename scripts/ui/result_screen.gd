@@ -30,6 +30,8 @@ var next_name: String = ""
 ## Ids of every challenge met so far, to list the ones still open on this stage.
 var progression_challenges: Array = []
 var save_error: String = ""
+## The battle's team code (team_code.gd), shown to copy and share; "" for none.
+var team_code: String = ""
 ## The game's audio node (game_audio.gd), or null for a silent report.
 var sounds: Node = null
 
@@ -76,6 +78,8 @@ func _ready() -> void:
 		column.add_child(Style.wrapped("Achievement unlocked!  %s: %s" % [entry.name, entry.text], 17, Style.GOLD))
 	if not save_error.is_empty():
 		column.add_child(Style.wrapped(save_error, 14, Style.BAD))
+	if not team_code.is_empty():
+		outer.add_child(_code_row())
 	var buttons := Style.hbox(10)
 	buttons.alignment = BoxContainer.ALIGNMENT_END
 	if not crucible:
@@ -90,6 +94,27 @@ func _ready() -> void:
 	outer.add_child(buttons)
 	focus.call_deferred("grab_focus")
 	_play_rewards()
+
+
+## The team code: anyone can paste it into Watch a replay on the title to see
+## this very battle play again.
+func _code_row() -> Control:
+	var row := Style.hbox(8)
+	row.add_child(Style.label("Team code", 14, Style.MUTED))
+	var field := LineEdit.new()
+	field.text = team_code
+	field.editable = false
+	field.selecting_enabled = true
+	field.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	field.add_theme_font_size_override("font_size", 13)
+	field.tooltip_text = "Paste it into Watch a replay on the title to see this battle again."
+	row.add_child(field)
+	var copy := Style.button("Copy", func(): pass, 14)
+	copy.pressed.connect(func() -> void:
+		DisplayServer.clipboard_set(team_code)
+		copy.text = "Copied")
+	row.add_child(copy)
+	return row
 
 
 ## A chime for what the battle brought, after the battle's sting has rung:

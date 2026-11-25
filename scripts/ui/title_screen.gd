@@ -7,6 +7,7 @@ signal continue_requested
 signal new_game_requested
 signal settings_requested
 signal help_requested
+signal replay_requested
 signal quit_requested
 
 const Style = preload("res://scripts/ui/style.gd")
@@ -65,6 +66,7 @@ func _ready() -> void:
 	if not has_save:
 		_new_button.call_deferred("grab_focus")
 	buttons.add_child(Style.button("How to play", func(): help_requested.emit(), 18))
+	buttons.add_child(Style.button("Watch a replay", func(): replay_requested.emit(), 18))
 	buttons.add_child(Style.button("Settings", func(): settings_requested.emit(), 18))
 	buttons.add_child(Style.button("Credits", func(): CreditsPage.open(self, null, CREDIT_LINES), 18))
 	if can_quit():

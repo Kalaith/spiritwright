@@ -40,7 +40,6 @@ listened to; the boot splash is set but has not been seen.
 - [ ] Resonance between a spirit and a vessel it has worn (GDD section 4).
 - [ ] More Crucible encounters and finals; a third tier.
 - [ ] A sixth region, with its own material and mastery sigil.
-- [ ] A battle replay from a stage's seed, shareable as a team code.
 
 ---
 

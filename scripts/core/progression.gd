@@ -12,6 +12,7 @@ const Experience = preload("res://scripts/core/experience.gd")
 const Crucible = preload("res://scripts/core/crucible.gd")
 const CrucibleRecord = preload("res://scripts/core/crucible_record.gd")
 const Achievements = preload("res://scripts/core/achievements.gd")
+const TeamCode = preload("res://scripts/core/team_code.gd")
 const SAVE_SCHEMA: int = SaveSchema.VERSION
 const BUILD_CELLS: Array[String] = SaveSchema.BUILD_CELLS
 const RUN_KEYS: Array[String] = SaveSchema.RUN_KEYS
@@ -207,7 +208,7 @@ func enemy_team(stage: Dictionary) -> Array:
 ## A wild spirit's level in this playthrough: each New Game+ cycle adds
 ## new_game_plus.level_step to the level the stage lists, up to level_cap.
 func enemy_level(listed: int) -> int:
-	return min(int(catalog.num("level_cap")), listed + cycle * int(catalog.num("new_game_plus.level_step")))
+	return TeamCode.enemy_level(catalog, listed, cycle)
 
 
 ## Changes one loadout field. Choosing a spirit already in another slot swaps

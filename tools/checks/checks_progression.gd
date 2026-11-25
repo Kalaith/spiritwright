@@ -138,3 +138,35 @@ func check_achievements():
 	_check("a Crucible milestone counts", "crucible_initiate" in Achievements.unlocked(catalog, progression))
 	_check("every spirit is not yet with you", not "spirits_all" in after)
 	return verdict()
+
+
+## A team code replays the very battle it was taken from: the same log from
+## the same teams and seed, on a later save and in New Game+ alike.
+func check_team_code():
+	const TeamCode = preload("res://scripts/core/team_code.gd")
+	var progression := _fresh()
+	progression.apply_battle(catalog.stages["ruins_gate"], "win")
+	progression.build_golem()
+	progression.set_slot(1, "arms", "cannon")
+	progression.cycle = 1
+	var stage: Dictionary = catalog.stages["ruins_court"]
+	var code: String = TeamCode.encode(catalog, progression, stage.id)
+	var fought: Dictionary = BattleSim.new().run(catalog, progression.resolved_team(), progression.enemy_team(stage), int(stage.seed))
+	_check("the code is short ASCII", code.begins_with(TeamCode.PREFIX) and code.length() < 400
+		and code.to_ascii_buffer().get_string_from_ascii() == code, code)
+	var replay: Dictionary = TeamCode.decode(catalog, code)
+	_check("the code decodes", not replay.is_empty() and replay.stage == stage.id and replay.cycle == 1)
+	if replay.is_empty():
+		return verdict()
+	# The battle is applied after the code was taken: the replay must not care.
+	progression.apply_battle(stage, fought.result, fought.units)
+	var sides: Dictionary = TeamCode.sides(catalog, replay)
+	var again: Dictionary = BattleSim.new().run(catalog, sides.allies, sides.enemies, sides.seed)
+	_check("the replay ends the same", again.result == fought.result and again.ticks == fought.ticks)
+	_check("the replay log is the same", JSON.stringify(again.events) == JSON.stringify(fought.events))
+	_check("a mangled code is refused", TeamCode.decode(catalog, code.substr(0, code.length() - 6)).is_empty())
+	_check("another game's text is refused", TeamCode.decode(catalog, "SW1.aGVsbG8").is_empty()
+		and TeamCode.decode(catalog, "hello").is_empty())
+	var forged: String = TeamCode.pack([1, stage.id, 0, [["pyra", "strider", "hammer", "pillar", "wood", "", "", "front", 9, 1, "", "", []]]])
+	_check("a golem off the board is refused", TeamCode.decode(catalog, forged).is_empty())
+	return verdict()

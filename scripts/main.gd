@@ -28,6 +28,8 @@ const ScreenFit = preload("res://addons/hatchery/settings/screen_fit.gd")
 const SignalsClient = preload("res://addons/hatchery/telemetry/signals_client.gd")
 const SignalsConfig = preload("res://addons/hatchery/telemetry/signals_config.gd")
 const RunReport = preload("res://scripts/core/run_report.gd")
+const TeamCode = preload("res://scripts/core/team_code.gd")
+const ReplayScreen = preload("res://scripts/ui/replay_screen.gd")
 const MILESTONE_POLL_SECONDS: float = 2.0
 const Focus = preload("res://addons/hatchery/ui/focus.gd")
 
@@ -207,6 +209,7 @@ func show_title(notice: String = "") -> void:
 	title.continue_requested.connect(_continue)
 	title.new_game_requested.connect(_new_game)
 	title.help_requested.connect(func(): show_how_to_play(true))
+	title.replay_requested.connect(show_replays)
 	title.quit_requested.connect(func(): get_tree().quit())
 	_swap(title, Callable(), "ruins")
 
@@ -361,6 +364,8 @@ func start_battle(stage_id: String) -> void:
 		return
 	selected_stage = stage_id
 	var stage: Dictionary = catalog.stages[stage_id]
+	# Taken before the battle is applied, which changes levels and memories.
+	var code: String = TeamCode.encode(catalog, progression, stage_id)
 	var outcome: Dictionary = BattleSim.new().run(catalog, progression.resolved_team(), progression.enemy_team(stage), int(stage.seed))
 	var view := BattleView.new()
 	view.catalog = catalog
@@ -369,11 +374,38 @@ func start_battle(stage_id: String) -> void:
 	view.outcome = outcome
 	view.shake.enabled = settings.shake_enabled
 	view.sounds = audio
-	view.finished.connect(func(): _show_result(stage, outcome))
-	_swap(view, func(): _show_result(stage, outcome), view.scene)
+	view.finished.connect(func(): _show_result(stage, outcome, code))
+	_swap(view, func(): _show_result(stage, outcome, code), view.scene)
 
 
-func _show_result(stage: Dictionary, outcome: Dictionary) -> void:
+## Watch a replay, from the title: a team code's battle, seen and not applied.
+func show_replays(notice: String = "", code: String = "") -> void:
+	var page := ReplayScreen.new()
+	page.catalog = catalog
+	page.notice = notice
+	page.code = code
+	page.back_requested.connect(show_title)
+	page.watch_requested.connect(func(replay: Dictionary) -> void: _watch_replay(replay, page.code))
+	_swap(page, show_title)
+
+
+func _watch_replay(replay: Dictionary, code: String) -> void:
+	var stage: Dictionary = catalog.stages[replay.stage]
+	var sides: Dictionary = TeamCode.sides(catalog, replay)
+	var outcome: Dictionary = BattleSim.new().run(catalog, sides.allies, sides.enemies, sides.seed)
+	var view := BattleView.new()
+	view.catalog = catalog
+	view.stage = stage
+	view.scene = catalog.region_of(stage.id).id
+	view.outcome = outcome
+	view.shake.enabled = settings.shake_enabled
+	view.sounds = audio
+	var done: String = "Replay of %s: %s." % [stage.name, "the team won" if outcome.result == "win" else "the team fell"]
+	view.finished.connect(func(): show_replays(done, code))
+	_swap(view, func(): show_replays(done, code), view.scene)
+
+
+func _show_result(stage: Dictionary, outcome: Dictionary, code: String = "") -> void:
 	var report: Dictionary = progression.apply_battle(stage, outcome.result, outcome.units)
 	var result := ResultScreen.new()
 	result.catalog = catalog
@@ -381,6 +413,7 @@ func _show_result(stage: Dictionary, outcome: Dictionary) -> void:
 	result.outcome = outcome
 	result.report = report
 	result.progression_challenges = progression.challenges
+	result.team_code = code
 	result.sounds = audio
 	result.scene = catalog.region_of(stage.id).id
 	if not progression.save_game():
