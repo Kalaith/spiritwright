@@ -1,8 +1,11 @@
 extends RefCounted
-## Shared palette, theme and small widget helpers. UI text is ASCII only: the
-## web build's default font has no arrows, bullets or multiplication signs.
+## Shared palette, theme and small widget helpers, built on the toolkit's
+## Palette and UiKit (`Style.ui` for toolkit widgets). UI text is ASCII only:
+## the web build's default font has no arrows, bullets or multiplication signs.
 
 const Mood = preload("res://scripts/ui/mood.gd")
+const Palette = preload("res://addons/hatchery/ui/palette.gd")
+const UiKit = preload("res://addons/hatchery/ui/ui_kit.gd")
 
 const BG := Color("14111a")
 const PANEL := Color("1f1b26")
@@ -29,59 +32,62 @@ const STATUS_LABELS: Dictionary = {
 }
 
 
+## The workshop's colours and sizes as a toolkit palette.
+static var palette: Palette = _palette()
+## The toolkit's widget builders over that palette.
+static var ui: UiKit = UiKit.new(palette)
+
+
+static func _palette() -> Palette:
+	var result := Palette.new()
+	result.background = BG
+	result.panel = PANEL
+	result.panel_light = PANEL_LIGHT
+	result.line = LINE
+	result.text = TEXT
+	result.muted = MUTED
+	result.accent = GOLD
+	result.good = GOOD
+	result.bad = BAD
+	# Text here is drawn flat, without a drop shadow.
+	result.shadow = Color(0, 0, 0, 0)
+	result.button_fill = PANEL_LIGHT
+	result.button_primary = Color("383449")
+	result.button_pressed = Color("443e58")
+	result.button_disabled = Color("1f1d29")
+	result.body_size = 16
+	result.radius = 6
+	result.panel_radius = 10
+	result.margin = 12
+	return result
+
+
 static func make_theme() -> Theme:
-	var theme := Theme.new()
-	theme.default_font_size = 16
-	theme.set_color("font_color", "Label", TEXT)
+	var theme: Theme = ui.theme()
+	# The house buttons: a gold rule that warms on hover and press.
 	for kind in ["Button", "OptionButton"]:
 		theme.set_stylebox("normal", kind, box(PANEL_LIGHT, LINE, 6, 8))
 		theme.set_stylebox("hover", kind, box(Color("383449"), GOLD.darkened(0.3), 6, 8))
 		theme.set_stylebox("pressed", kind, box(Color("443e58"), GOLD, 6, 8))
 		theme.set_stylebox("disabled", kind, box(Color("1f1d29"), Color("2c293a"), 6, 8))
 		theme.set_stylebox("focus", kind, box(Color(0, 0, 0, 0), GOLD.darkened(0.1), 6, 8))
-		theme.set_color("font_color", kind, TEXT)
-		theme.set_color("font_hover_color", kind, Color.WHITE)
-		theme.set_color("font_pressed_color", kind, GOLD)
 		theme.set_color("font_disabled_color", kind, Color("6d6680"))
 	theme.set_stylebox("panel", "PanelContainer", panel_box(12))
-	theme.set_stylebox("panel", "PopupMenu", box(PANEL, LINE, 6, 6))
 	theme.set_stylebox("panel", "TooltipPanel", box(Color("0d0c13"), GOLD.darkened(0.4), 6, 8))
-	theme.set_color("font_color", "TooltipLabel", TEXT)
-	theme.set_color("font_color", "PopupMenu", TEXT)
-	theme.set_color("font_hover_color", "PopupMenu", GOLD)
-	theme.set_color("default_color", "RichTextLabel", TEXT)
-	theme.set_stylebox("hover", "PopupMenu", box(PANEL_LIGHT, PANEL_LIGHT, 4, 4))
 	theme.set_stylebox("background", "ProgressBar", box(Color("0d0c13"), LINE, 4, 0))
-	theme.set_stylebox("fill", "ProgressBar", box(GOLD.darkened(0.2), GOLD.darkened(0.2), 4, 0))
 	return theme
 
 
 static func box(fill: Color, border: Color, radius: int, margin: int) -> StyleBoxFlat:
-	var style := StyleBoxFlat.new()
-	style.bg_color = fill
-	style.border_color = border
-	style.set_border_width_all(1 if border.a > 0 else 0)
-	style.set_corner_radius_all(radius)
-	style.content_margin_left = margin
-	style.content_margin_right = margin
-	style.content_margin_top = margin * 0.6
-	style.content_margin_bottom = margin * 0.6
-	return style
+	return ui.box(fill, border, radius, margin)
 
 
 static func label(text: String, size: int = 16, color: Color = TEXT) -> Label:
-	var node := Label.new()
-	node.text = text
-	node.add_theme_font_size_override("font_size", size)
-	node.add_theme_color_override("font_color", color)
-	return node
+	return ui.label(text, size, color)
 
 
 static func wrapped(text: String, size: int = 14, color: Color = MUTED) -> Label:
-	var node := label(text, size, color)
-	node.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	node.custom_minimum_size.x = 40
-	return node
+	return ui.wrapped(text, size, color)
 
 
 static func button(text: String, callback: Callable, size: int = 16) -> Button:
@@ -161,15 +167,11 @@ static func panel_box(margin: int = 12) -> StyleBoxFlat:
 
 
 static func vbox(separation: int = 8) -> VBoxContainer:
-	var node := VBoxContainer.new()
-	node.add_theme_constant_override("separation", separation)
-	return node
+	return ui.vbox(separation)
 
 
 static func hbox(separation: int = 8) -> HBoxContainer:
-	var node := HBoxContainer.new()
-	node.add_theme_constant_override("separation", separation)
-	return node
+	return ui.hbox(separation)
 
 
 ## "Front, lane 2": lanes count from the top of the battlefield.
@@ -178,9 +180,9 @@ static func cell_name(row: String, lane: int) -> String:
 
 
 static func spacer() -> Control:
-	var node := Control.new()
-	node.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	node.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	var node: Control = ui.spacer()
+	# A plain Control's default, as before: it takes the pointer.
+	node.mouse_filter = Control.MOUSE_FILTER_STOP
 	return node
 
 
