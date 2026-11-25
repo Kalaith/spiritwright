@@ -1,6 +1,6 @@
 # Spiritwright: agent TODO
 
-Updated 17 November 2026. Only outstanding work an agent can do alone belongs
+Updated 25 November 2026. Only outstanding work an agent can do alone belongs
 here: bug fixes, required improvements and next steps. This list is a plan,
 not a record: what is built is described in the [README](README.md), and
 intent in [GAME_DESIGN](docs/GAME_DESIGN.md).
@@ -8,8 +8,10 @@ intent in [GAME_DESIGN](docs/GAME_DESIGN.md).
 Left out on purpose because they need the owner: playing the shipped build
 with sound on, the save-folder and controller decisions, GodotSteam (a
 GDExtension needs approval), the store page, capsule art and trailer, the
-depot upload, version 1.0.0 at release, and how much of the browser build
-stays a free demo.
+depot upload, version 1.0.0 at release, how much of the browser build
+stays a free demo, and a look at the web build on a scaled display (a 125%
+or 150% laptop: the toolkit's fit divides out `screen_get_scale()`, but
+changing the display scale is the owner's system setting).
 
 ## Where it stands
 
@@ -19,38 +21,17 @@ icon and details, a boot splash, readable and staged battles, a laboratory
 that previews each choice, the title's light through the game, defeats that
 explain themselves, keyboard and gamepad play, and a balance pass.
 
+The map and screen fit follow-ups are done too (25 November): challenge
+rewards as small tiles shared with the Codex, the Crucible's report in the
+map's sections, room used on wide layouts, the title line and first tip clear
+of the map's bar, and the web build played in Chrome at 1920x911 and in a
+1280x720 frame (map, tap-open enemy rows, scrolling).
+
 Review basis (17 November): `sim_checks` runs 27 scenarios with none failing
 and no leaks at exit; the headless editor import is clean; the web build
 was played in Chrome (new game, first Ruins stage, reload and Continue) with
 a clean console. The sound has been checked for coverage and rate, not
 listened to; the boot splash is set but has not been seen.
-
----
-
-## Map screen follow-ups
-
-The map screen pass is done: the map scales to fill the screen, the next
-stage has a glow, a banner and a NEXT flag, the report is in sections with
-reward tiles and challenge tick boxes, the team shows as portraits over an
-amber Fight!, and a tap opens what an enemy or a reward does.
-`tools/capture_map.gd` shoots just the map at 1920x1080 and 1280x720.
-
-- [ ] Play the web build in Chrome at both sizes: the new panel has only
-  been seen in desktop captures.
-
----
-
-## Screen fit follow-ups
-
-The screen fit (commit `4a335a1`, now the toolkit's
-`settings/screen_fit.gd`) gives a real 1920x1080 layout
-on a 1080p screen, one layout unit per pixel between 1280x720 and 1920x1080,
-a scaled-up layout past that and a shrunk one below. Reviewed 18 November;
-these are the gaps it leaves.
-
-- [ ] High-density screens are now divided out by the toolkit's fit
-  (`DisplayServer.screen_get_scale()`); still look at the web build on a
-  scaled display (a 125% or 150% laptop) to see it.
 
 ---
 
