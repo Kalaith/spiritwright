@@ -67,9 +67,11 @@ func _ready() -> void:
 	_left.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	gutter.add_child(_left)
 	var side := Style.panel(14)
-	# The scouting panel gives up some width when a larger interface size leaves less.
-	resized.connect(func() -> void: side.custom_minimum_size.x = 440 if size.x >= 1180 else 360)
-	side.custom_minimum_size.x = 440 if size.x >= 1180 else 360
+	# The scouting panel widens on a 1920 layout and gives up some width when a
+	# larger interface size leaves less.
+	var fit_side := func() -> void: side.custom_minimum_size.x = 540.0 if size.x >= 1800 else (440.0 if size.x >= 1180 else 360.0)
+	resized.connect(fit_side)
+	fit_side.call()
 	body.add_child(side)
 	var scroll := ScrollContainer.new()
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
@@ -186,11 +188,14 @@ func _step_row(index: int, step: Dictionary) -> Control:
 	var link := Style.button(label, func(): _select(index), 16)
 	link.flat = true
 	link.alignment = HORIZONTAL_ALIGNMENT_LEFT
-	link.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	# A fixed name column keeps each test beside its encounter on a wide screen.
+	link.custom_minimum_size.x = 330
 	if index == selected:
 		link.add_theme_color_override("font_color", Style.GOLD)
 	row.add_child(link)
-	row.add_child(Style.label("Tests: " + entry.test, 14, Style.MUTED))
+	var test := Style.label("Tests: " + entry.test, 14, Style.MUTED)
+	test.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	row.add_child(test)
 	return row
 
 

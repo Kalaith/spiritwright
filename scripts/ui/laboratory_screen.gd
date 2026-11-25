@@ -14,6 +14,9 @@ const Catalog = preload("res://scripts/core/catalog.gd")
 const SpiritPortrait = preload("res://scripts/ui/spirit_portrait.gd")
 ## Three 260-wide cards, the 330-wide roster, gaps, scrollbar and margins.
 const WIDE_ENOUGH_FOR_THREE: float = 1190.0
+## A card grows to this width and no further; the roster takes what is left.
+const CARD_MAX: float = 520.0
+const ROSTER_MIN: float = 330.0
 
 var catalog: RefCounted
 var progression: RefCounted
@@ -21,6 +24,7 @@ var stage_id: String = ""
 ## The button back to where the laboratory was opened from ("Map" or "Crucible").
 var back_text: String = "Map"
 var _cards: GridContainer
+var _card_scroll: ScrollContainer
 var _roster: VBoxContainer
 var _status: Label
 
@@ -51,9 +55,9 @@ func _ready() -> void:
 	body.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	column.add_child(body)
 	var card_scroll := ScrollContainer.new()
-	card_scroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	card_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	body.add_child(card_scroll)
+	_card_scroll = card_scroll
 	_cards = GridContainer.new()
 	_cards.columns = 3
 	_cards.add_theme_constant_override("h_separation", 10)
@@ -61,7 +65,8 @@ func _ready() -> void:
 	_cards.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	card_scroll.add_child(_cards)
 	var side := Style.panel(12)
-	side.custom_minimum_size.x = 330
+	side.custom_minimum_size.x = ROSTER_MIN
+	side.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	body.add_child(side)
 	var roster_scroll := ScrollContainer.new()
 	roster_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
@@ -70,18 +75,25 @@ func _ready() -> void:
 	_roster.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	roster_scroll.add_child(_roster)
 	resized.connect(_fit_columns)
-	_fit_columns()
 	_rebuild()
 
 
 ## Three golem cards abreast when there is room beside the roster (the
-## standard size), two when a larger interface size leaves less.
+## standard size), two when a larger interface size leaves less, and no more
+## columns than there are cards. Cards stop growing at CARD_MAX, so with one
+## or two golems a wide screen gives the room to the roster, not to a gap.
 func _fit_columns() -> void:
-	_cards.columns = 3 if size.x >= WIDE_ENOUGH_FOR_THREE else 2
+	var count: int = maxi(1, _cards.get_child_count())
+	_cards.columns = mini(3 if size.x >= WIDE_ENOUGH_FOR_THREE else 2, count)
+	var gap: float = 10.0
+	var room: float = size.x - 28.0 - 12.0 - ROSTER_MIN - 14.0
+	var card: float = clampf((room - gap * (_cards.columns - 1)) / _cards.columns, 260.0, CARD_MAX)
+	_card_scroll.custom_minimum_size.x = card * _cards.columns + gap * (_cards.columns - 1) + 14.0
 
 
 func _rebuild() -> void:
 	for child in _cards.get_children():
+		_cards.remove_child(child)
 		child.queue_free()
 	for slot in range(progression.team.size()):
 		var card := SlotCard.new()
@@ -103,6 +115,7 @@ func _rebuild() -> void:
 		cradle.custom_minimum_size.x = 260
 		cradle.build_requested.connect(_on_build)
 		_cards.add_child(cradle)
+	_fit_columns()
 	for child in _roster.get_children():
 		child.queue_free()
 	_roster.add_child(Style.label("Formation", 20, Style.GOLD))

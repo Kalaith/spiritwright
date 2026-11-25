@@ -48,13 +48,6 @@ on a 1080p screen, one layout unit per pixel between 1280x720 and 1920x1080,
 a scaled-up layout past that and a shrunk one below. Reviewed 18 November;
 these are the gaps it leaves.
 
-- [ ] Wide layouts leave room unused at 1920x1080 (seen in the 18
-  November captures at 1920x1080, 1600x900 and 1280x720; nothing clips at
-  any size): How to play's lines run about 1,450px wide (cap the text
-  column), the Crucible's gauntlet rows stretch their names and tests to
-  opposite edges, the laboratory leaves a wide gap when only one or two
-  golems exist, and the settings panel stays 720 tall and scrolls even
-  where 1080 has room.
 - [ ] High-density screens are now divided out by the toolkit's fit
   (`DisplayServer.screen_get_scale()`); still look at the web build on a
   scaled display (a 125% or 150% laptop) to see it.

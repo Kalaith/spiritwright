@@ -51,4 +51,4 @@ func _init(scene_tree: SceneTree, path: String = "user://settings.json") -> void
 	engine.scale_max = SCALE_MAX
 	sections = SECTIONS
 	words = WORDS
-	panel_size = Vector2(680, 720)
+	panel_size = Vector2(680, 900)

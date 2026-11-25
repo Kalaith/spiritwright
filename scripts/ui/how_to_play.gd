@@ -7,6 +7,9 @@ extends Control
 signal back_requested
 
 const Style = preload("res://scripts/ui/style.gd")
+## The widest the reading panel grows: past it, lines get too long to read,
+## so a wide screen centres the tabs and panel instead.
+const READING_WIDTH: float = 980.0
 const SECTIONS: Array[String] = ["The goal", "Building a golem", "Rows and lanes", "Aiming", "Statuses",
 	"Temperaments", "Reactions", "Battle controls"]
 
@@ -47,9 +50,12 @@ func _ready() -> void:
 		tab.alignment = HORIZONTAL_ALIGNMENT_LEFT
 		list.add_child(tab)
 		_tabs.append(tab)
+	row.alignment = BoxContainer.ALIGNMENT_CENTER
 	var panel := Style.panel(18)
-	panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	row.add_child(panel)
+	var fit := func() -> void: panel.custom_minimum_size.x = minf(READING_WIDTH, row.size.x - list.custom_minimum_size.x - 14.0)
+	row.resized.connect(fit)
+	fit.call()
 	_scroll = ScrollContainer.new()
 	_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	panel.add_child(_scroll)

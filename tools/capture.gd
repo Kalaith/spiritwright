@@ -33,6 +33,11 @@ func tour() -> void:
 	main.show_title()
 	await frames(10)
 	await shot("01_title")
+	# A new game's laboratory: one golem and a cradle, on a wide screen.
+	main._new_game()
+	main.show_laboratory()
+	await frames(10)
+	await shot("13_laboratory_new")
 	# A run a few stages in: three golems, so the map and laboratory have content.
 	main._new_game()
 	for id in ["ruins_gate", "ruins_court"]:
