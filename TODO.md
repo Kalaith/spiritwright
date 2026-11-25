@@ -37,8 +37,6 @@ amber Fight!, and a tap opens what an enemy or a reward does.
 
 - [ ] Play the web build in Chrome at both sizes: the new panel has only
   been seen in desktop captures.
-- [ ] The region subtitle runs under the `>` button when it carries a
-  Crucible title (see `11_tip_map.png`): let it wrap or move the title.
 - [ ] Challenge rewards are still a line of text; make them small reward
   tiles, and reuse the challenge card in the Codex's challenge list.
 - [ ] The Crucible's scouting report still uses the long enemy cards; move
@@ -61,8 +59,6 @@ these are the gaps it leaves.
   opposite edges, the laboratory leaves a wide gap when only one or two
   golems exist, and the settings panel stays 720 tall and scrolls even
   where 1080 has room.
-- [ ] At a 1280x720 layout the map's first tip covers the region's count
-  line (`11_tip_map` at `--size=1280x720`); place it lower on small layouts.
 - [ ] High-density screens are now divided out by the toolkit's fit
   (`DisplayServer.screen_get_scale()`); still look at the web build on a
   scaled display (a 125% or 150% laptop) to see it.

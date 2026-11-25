@@ -52,3 +52,15 @@ func tour() -> void:
 	root.size = Vector2i(1920, 1080)
 	await seconds(0.5)
 	await shot("map_resized_1080")
+	# A late save at 1280x720 with New Game+ and the longest Crucible title,
+	# and the first-visit tip: the title line and the tip stay clear of the bar.
+	root.size = Vector2i(1280, 720)
+	await frames(6)
+	main.progression.cycle = 1
+	main.progression.crucible.title = "master"
+	main.settings.store.values.show_tips = true
+	main.settings.store.values.tips_seen = ""
+	main.selected_stage = "ruins_gate"
+	main.show_map()
+	await seconds(1.0)
+	await shot("map_tip_honours_720")

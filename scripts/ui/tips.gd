@@ -28,6 +28,9 @@ const TIPS: Dictionary = {
 }
 ## Where each screen's card sits, as a share of the screen (its centre).
 const PLACES: Dictionary = {"map": Vector2(0.34, 0.2), "laboratory": Vector2(0.5, 0.86), "battle": Vector2(0.5, 0.88)}
+## The least distance from the top a screen's card keeps, clear of its top
+## bar (the map's region name and count line).
+const TOP_CLEAR: Dictionary = {"map": 96.0}
 const WIDTH: float = 470.0
 
 var _queue: Array = []
@@ -37,6 +40,7 @@ var _text: Label
 var _count: Label
 var _next: Button
 var _share := Vector2(0.5, 0.5)
+var _top: float = 12.0
 
 
 ## Shows the unseen tips for `screen` over `host`; null when there are none
@@ -50,6 +54,7 @@ static func offer(host: Control, screen: String, settings: RefCounted) -> Contro
 	var card: Control = (load("res://scripts/ui/tips.gd") as GDScript).new()
 	card._queue = unseen
 	card._settings = settings
+	card._top = float(TOP_CLEAR.get(screen, 12.0))
 	host.add_child(card)
 	card.place(PLACES.get(screen, Vector2(0.5, 0.5)))
 	return card
@@ -98,7 +103,8 @@ func place(share: Vector2) -> void:
 	var area: Vector2 = host.size if host != null and host.size != Vector2.ZERO else ScreenFit.layout_size(self)
 	reset_size()
 	var at: Vector2 = area * share - get_combined_minimum_size() / 2.0
-	position = at.clamp(Vector2(12, 12), area - get_combined_minimum_size() - Vector2(12, 12))
+	var far: Vector2 = area - get_combined_minimum_size() - Vector2(12, 12)
+	position = Vector2(clampf(at.x, 12.0, far.x), clampf(at.y, _top, maxf(_top, far.y)))
 
 
 func _replace() -> void:

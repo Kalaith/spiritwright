@@ -36,6 +36,7 @@ var _region_index: int = 0
 var _region_name: Label
 var _region_text: Label
 var _region_count: Label
+var _region_honours: Label
 var _prev: Button
 var _next: Button
 
@@ -60,6 +61,10 @@ func _ready() -> void:
 	titles.add_child(_region_name)
 	_region_count = Style.label("", 13, Style.MUTED)
 	titles.add_child(_region_count)
+	# New Game+ and a Crucible title on a line of their own, so a long title
+	# never pushes the count line under the > button.
+	_region_honours = Style.label("", 13, Style.GOLD)
+	titles.add_child(_region_honours)
 	_next = Style.button(">", func(): _step_region(1))
 	bar.add_child(_next)
 	_region_text = Style.wrapped("", 14)
@@ -166,10 +171,13 @@ func _show_region(index: int) -> void:
 	_region_text.text = region.text
 	_region_count.text = "Region %d of %d" % [index + 1, catalog.regions().size()]
 	_region_count.text += "  -  Spirits %d of %d" % [progression.spirits.size(), catalog.player_spirit_ids.size()]
+	var honours: PackedStringArray = []
 	if progression.cycle > 0:
-		_region_count.text += "  -  New Game+ %d" % progression.cycle
+		honours.append("New Game+ %d" % progression.cycle)
 	if not progression.crucible.title.is_empty():
-		_region_count.text += "  -  " + catalog.crucible_index.titles[progression.crucible.title].name
+		honours.append(catalog.crucible_index.titles[progression.crucible.title].name)
+	_region_honours.text = "  -  ".join(honours)
+	_region_honours.visible = not honours.is_empty()
 	_prev.disabled = index == 0
 	_next.disabled = index + 1 >= catalog.regions().size() or not _region_reached(index + 1)
 	if _map != null:
