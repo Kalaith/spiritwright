@@ -35,8 +35,13 @@ listened to; the boot splash is set but has not been seen.
 
 ---
 
-## Next steps after release
+## Open items
 
+None an agent can do alone right now. The after-release plan is built too
+(25 November): achievements kept in the save and shown in the Codex, team
+codes with Watch a replay, frame resonance (save schema 9), two more Crucible
+encounters, a third final and the Grandmaster tier, and the Shattered Shore
+as a sixth, post-game region. New ideas go here as they come up.
 
 ---
 
