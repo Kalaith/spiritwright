@@ -271,9 +271,11 @@ func _conforming_team(progression: Progression, rules: Dictionary, rng: RandomNu
 		match field:
 			"spirit":
 				var element: String = catalog.spirit(id).element
-				return not element in rules.get("forbid_elements", []) 					and (not rules.has("only_elements") or element in rules.only_elements)
+				return not element in rules.get("forbid_elements", []) \
+					and (not rules.has("only_elements") or element in rules.only_elements)
 			"arms":
-				return not id in rules.get("forbid_arms", []) 					and (not rules.has("attack_kind") or catalog.part("arms", id).attack.kind == rules.attack_kind)
+				return not id in rules.get("forbid_arms", []) \
+					and (not rules.has("attack_kind") or catalog.part("arms", id).attack.kind == rules.attack_kind)
 			"material":
 				return not rules.has("only_materials") or id in rules.only_materials
 		return true
@@ -294,7 +296,8 @@ func _conforming_team(progression: Progression, rules: Dictionary, rng: RandomNu
 	var size: int = mini(mini(progression.team.size(), int(rules.get("max_golems", 6))), mini(pools.spirit.size(), cells.size()))
 	if size == 0 or pools.values().any(func(pool): return pool.is_empty()):
 		return []
-	if (require.has("spirit") and not progression.spirits.has(require.spirit)) 			or (require.has("element") and catalog.spirit(pools.spirit[0]).element != require.element):
+	if (require.has("spirit") and not progression.spirits.has(require.spirit)) \
+			or (require.has("element") and catalog.spirit(pools.spirit[0]).element != require.element):
 		return []
 	var built: Array = []
 	for slot in range(size):

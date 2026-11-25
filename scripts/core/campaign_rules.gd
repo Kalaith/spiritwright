@@ -72,7 +72,8 @@ static func validate(catalog: Catalog) -> void:
 ## Checks one region and its stages; returns the golem cores it awards.
 static func _validate_region(catalog: Catalog, index: int) -> int:
 	var region: Variant = catalog.campaign.regions[index]
-	if not region is Dictionary or not region.get("id") is String or not region.get("name") is String 			or not region.get("text") is String:
+	if not region is Dictionary or not region.get("id") is String or not region.get("name") is String \
+			or not region.get("text") is String:
 		catalog.errors.append("Region %d needs an id, name and text" % (index + 1))
 		return 0
 	var lab: Variant = region.get("laboratory")
@@ -182,10 +183,12 @@ static func _validate_terrain(catalog: Catalog, region_id: String, terrain: Vari
 	if not stream is Array or stream.size() == 1 or not stream.all(_is_point):
 		catalog.errors.append(owner + " stream must be a list of points (empty for none)")
 	var walls: Variant = terrain.get("walls")
-	if not walls is Array or not walls.all(func(w): return w is Array and w.size() == 3 and _is_point(w[0]) 			and _is_point(w[1]) and DataRules.finite(w[2])):
+	if not walls is Array or not walls.all(func(w): return w is Array and w.size() == 3 and _is_point(w[0]) \
+			and _is_point(w[1]) and DataRules.finite(w[2])):
 		catalog.errors.append(owner + " walls must be [start, end, height] entries")
 	var woods: Variant = terrain.get("woods")
-	if not woods is Array or not woods.all(func(w): return w is Array and w.size() == 2 and _is_point(w[0]) 			and DataRules.finite(w[1])):
+	if not woods is Array or not woods.all(func(w): return w is Array and w.size() == 2 and _is_point(w[0]) \
+			and DataRules.finite(w[1])):
 		catalog.errors.append(owner + " woods must be [centre, radius] entries")
 
 

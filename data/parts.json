@@ -6,6 +6,7 @@
 			"name": "Bulwark Frame",
 			"text": "A heavy front-line chassis. Tough but slow.",
 			"tags": ["guardian", "heavy"],
+			"resonance": {"name": "Settled Stance", "text": "A spirit long at home in a Bulwark braces before the first blow: it starts each battle with 6 Ward.", "effects": [{"on": "battle_start", "do": "ward", "flat": 6, "to": "self"}]},
 			"stats": { "hp": 18, "def": 4, "res": 2, "spd": -2 }
 		},
 		{
@@ -13,6 +14,7 @@
 			"name": "Strider Frame",
 			"text": "A light, quick body for close fighting. Fragile.",
 			"tags": ["melee", "agile"],
+			"resonance": {"name": "Second Stride", "text": "A spirit that knows the Strider's gait moves first: its action gauge starts 25 ahead.", "effects": [{"on": "battle_start", "do": "haste", "flat": 25, "to": "self"}]},
 			"stats": { "hp": 6, "str": 2, "spd": 4, "def": -1 }
 		},
 		{
@@ -20,6 +22,7 @@
 			"name": "Conduit Frame",
 			"text": "A channel for spirit power. Strong magic, thin plating.",
 			"tags": ["caster", "ranged"],
+			"resonance": {"name": "Open Channel", "text": "A spirit worn into its Conduit keeps power flowing back into it: Regen for 2 turns as battle begins.", "effects": [{"on": "battle_start", "do": "status", "status": "regen", "amount": 2, "to": "self"}]},
 			"stats": { "hp": 4, "mag": 4, "res": 2, "def": -1 }
 		},
 		{
@@ -27,6 +30,7 @@
 			"name": "Colossus Frame",
 			"text": "A towering hull of stacked plates. Huge and nearly unbreakable, but it lumbers. Cannot be Stunned.",
 			"tags": ["guardian", "heavy"],
+			"resonance": {"name": "Rooted Memory", "text": "A spirit that has stood long in a Colossus digs in when hard pressed: below half HP it gains Ward equal to its DEF.", "effects": [{"on": "low_hp", "do": "ward", "stat": "def", "to": "self"}]},
 			"stats": { "hp": 30, "str": 2, "def": 4, "res": 3, "spd": -5 },
 			"immune": ["stun"],
 			"effects": [{ "on": "battle_start", "do": "ward", "flat": 8, "to": "self" }]

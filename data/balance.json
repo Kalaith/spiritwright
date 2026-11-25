@@ -40,5 +40,8 @@
 		"regen_heal": 3,
 		"weaken_fraction": 0.3,
 		"expose_fraction": 0.3
+	},
+	"resonance": {
+		"battles": 5
 	}
 }

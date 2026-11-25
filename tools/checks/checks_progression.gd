@@ -149,6 +149,8 @@ func check_team_code():
 	progression.build_golem()
 	progression.set_slot(1, "arms", "cannon")
 	progression.cycle = 1
+	# A golem whose spirit resonates with its frame: the code must carry it.
+	progression.spirits[progression.team[0].spirit].worn[progression.team[0].frame] = 7
 	var stage: Dictionary = catalog.stages["ruins_court"]
 	var code: String = TeamCode.encode(catalog, progression, stage.id)
 	var fought: Dictionary = BattleSim.new().run(catalog, progression.resolved_team(), progression.enemy_team(stage), int(stage.seed))
@@ -167,6 +169,43 @@ func check_team_code():
 	_check("a mangled code is refused", TeamCode.decode(catalog, code.substr(0, code.length() - 6)).is_empty())
 	_check("another game's text is refused", TeamCode.decode(catalog, "SW1.aGVsbG8").is_empty()
 		and TeamCode.decode(catalog, "hello").is_empty())
-	var forged: String = TeamCode.pack([1, stage.id, 0, [["pyra", "strider", "hammer", "pillar", "wood", "", "", "front", 9, 1, "", "", []]]])
+	var forged: String = TeamCode.pack([1, stage.id, 0, [["pyra", "strider", "hammer", "pillar", "wood", "", "", "front", 9, 1, "", "", [], 0]]])
 	_check("a golem off the board is refused", TeamCode.decode(catalog, forged).is_empty())
+	return verdict()
+
+
+## A spirit that has fought often enough in a frame wakes its resonance there:
+## an effect added, nothing taken; another frame starts its own count; old
+## saves migrate with one battle in the frame they last wore.
+func check_resonance():
+	var progression := _fresh()
+	var spirit: String = progression.team[0].spirit
+	var frame: String = progression.team[0].frame
+	var needed: int = int(catalog.num("resonance.battles"))
+	var before: Dictionary = progression.resolve_slot(0)
+	_check("a new spirit has not resonated", not before.resonance.active and before.resonance.battles == 0)
+	for i in range(needed):
+		progression.apply_battle(catalog.stages["ruins_gate"], "loss")
+	_check("each battle counts for the frame worn", int(progression.spirits[spirit].worn[frame]) == needed)
+	var after: Dictionary = progression.resolve_slot(0)
+	var source: String = String(catalog.part("frames", frame).resonance.name)
+	_check("resonance wakes after enough battles", after.resonance.active
+		and after.effects.any(func(effect): return effect.source == source))
+	_check("resonance only adds", after.effects.size() == before.effects.size() + catalog.part("frames", frame).resonance.effects.size()
+		and Catalog.STATS.all(func(stat): return int(after.stats[stat]) == int(before.stats[stat])))
+	var other: String = catalog.part_order.frames.filter(func(id): return id != frame)[0]
+	progression.unlocks.frames.append(other)
+	progression.set_slot(0, "frame", other)
+	_check("another frame starts its own count", not progression.resolve_slot(0).resonance.active)
+	_check("a wild spirit never resonates", Builds.resolve(catalog, progression.team[0], 5,
+		{"worn": {other: 99}}, true).resonance.is_empty())
+	var saved: Dictionary = progression.to_dict()
+	_check("the save keeps the counts", progression.valid(saved))
+	var old: Dictionary = JSON.parse_string(JSON.stringify(saved))
+	old.schema = 8
+	for id in old.spirits:
+		old.spirits[id].erase("worn")
+	var migrated: Variant = progression.migrate(old)
+	_check("schema 8 saves gain a battle in the frame last worn", progression.valid(migrated)
+		and int(migrated.spirits[spirit].worn.get(frame, 0)) == 1)
 	return verdict()

@@ -243,7 +243,8 @@ func _add_part(kind: String, entry: Variant) -> void:
 	if kind == "arms":
 		var attack: Variant = entry.get("attack")
 		if not attack is Dictionary or not attack.get("kind") in ["physical", "magical"] \
-				or not attack.get("range") in ["melee", "ranged"] or not attack.get("aim") in AIMS 				or int(attack.get("cost", 0)) <= 0:
+				or not attack.get("range") in ["melee", "ranged"] or not attack.get("aim") in AIMS \
+				or int(attack.get("cost", 0)) <= 0:
 			errors.append("Arms %s need a valid attack" % id)
 		_validate_effects("arms " + id, entry.get("effects", []))
 		if attack is Dictionary:
@@ -254,6 +255,15 @@ func _add_part(kind: String, entry: Variant) -> void:
 				errors.append("Arms %s strikes must be at least 1" % id)
 	if kind in ["frames", "legs"]:
 		_validate_effects(kind + " " + id, entry.get("effects", []))
+	# A spirit that has fought often enough in a frame wakes its resonance
+	# (Builds.resonance): a name, a line and effects, nothing taken away.
+	if kind == "frames" and entry.has("resonance"):
+		var resonance: Variant = entry.resonance
+		if not resonance is Dictionary or not DataRules.nonempty(resonance.get("name")) or not DataRules.nonempty(resonance.get("text")) \
+				or not resonance.get("effects") is Array or resonance.effects.is_empty():
+			errors.append("Frame %s resonance needs a name, a text and effects" % id)
+		else:
+			_validate_effects("frame %s resonance" % id, resonance.effects)
 	if kind == "legs" and entry.has("perch"):
 		if not DataRules.finite(entry.perch) or float(entry.perch) <= 0.0:
 			errors.append("Legs %s perch must be a positive fraction" % id)
@@ -282,7 +292,8 @@ func _validate_reactions(material_id: String, reactions: Variant) -> void:
 		var entry: Variant = reactions[element]
 		if not elements.has(element):
 			errors.append(owner + " names an unknown element")
-		if not entry is Dictionary or not entry.get("id") is String or not entry.get("name") is String 				or not entry.get("text") is String:
+		if not entry is Dictionary or not entry.get("id") is String or not entry.get("name") is String \
+				or not entry.get("text") is String:
 			errors.append(owner + " needs an id, name and text")
 			continue
 		_validate_stat_block(owner, entry.get("stats", {}))
@@ -317,7 +328,8 @@ func _validate_effects(owner: String, effects: Variant) -> void:
 			if effect.on != "hit" or not DataRules.finite(effect.get("fraction")):
 				errors.append("%s %s needs on hit and a fraction" % [owner, effect.do])
 			continue
-		if effect.do == "revive" and (effect.on != "fatal" or effect.get("to") != "self" 				or not DataRules.finite(effect.get("fraction"))):
+		if effect.do == "revive" and (effect.on != "fatal" or effect.get("to") != "self" \
+				or not DataRules.finite(effect.get("fraction"))):
 			errors.append(owner + " revive needs on fatal, to self and a fraction")
 		var receiver: Variant = effect.get("to")
 		if not receiver in RECEIVERS:
@@ -360,7 +372,8 @@ func _validate_balance() -> void:
 			"growth.hp_per_point", "growth.start_progress", "battle.gauge_threshold", "battle.gauge_base",
 			"battle.max_ticks", "battle.damage_variance", "battle.armour_factor", "battle.min_damage_fraction", "battle.back_row_melee_factor", "status.burn_damage_per_stack",
 			"status.burn_max_stacks", "status.soaked_magic_bonus", "status.soaked_speed_multiplier",
-			"status.regen_heal", "status.weaken_fraction", "status.expose_fraction", "new_game_plus.level_step"]:
+			"status.regen_heal", "status.weaken_fraction", "status.expose_fraction", "new_game_plus.level_step",
+			"resonance.battles"]:
 		if not balance_table.has(path) or not DataRules.finite(balance_table.value(path)):
 			errors.append("Balance is missing " + path)
 	var gain: Variant = balance.get("xp", {}).get("gain_percent")

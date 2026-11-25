@@ -8,7 +8,7 @@ const Crucible = preload("res://scripts/core/crucible.gd")
 const CrucibleRecord = preload("res://scripts/core/crucible_record.gd")
 const DataRules = preload("res://addons/hatchery/core/data_rules.gd")
 const Migrations = preload("res://addons/hatchery/storage/migrations.gd")
-const VERSION: int = 8
+const VERSION: int = 9
 ## The playthrough record's counters (see Progression.run).
 const RUN_KEYS: Array[String] = ["falls", "losses", "most_golems"]
 ## Where newly built golems stand, in order of preference: centre lanes first.
@@ -26,12 +26,14 @@ const BUILD_CELLS: Array[String] = ["front:1", "back:1", "front:0", "front:2", "
 ## Schema 6 predates the Codex: no challenge or feat has been met yet.
 ## Schema 7 predates the Crucible and Restless spirits: no run, no records, and
 ## no spirit remembers its last build.
+## Schema 8 predates resonance: each spirit has fought once in the frame it
+## last wore (if any), and a locked Crucible team carries the same.
 static func migrate(catalog: Catalog, data: Variant) -> Variant:
 	if not data is Dictionary or not data.get("spirits") is Dictionary:
 		return data
 	var steps: Dictionary = {
 		1: _from_1, 2: _from_2.bind(catalog), 3: _from_3, 4: _from_4,
-		5: _from_5.bind(catalog), 6: _from_6, 7: _from_7,
+		5: _from_5.bind(catalog), 6: _from_6, 7: _from_7, 8: _from_8,
 	}
 	return Migrations.run(data, steps, VERSION, "schema")
 
@@ -100,6 +102,30 @@ static func _from_7(data: Dictionary) -> Variant:
 	return data
 
 
+static func _from_8(data: Dictionary) -> Variant:
+	for id in data.spirits:
+		var entry: Variant = data.spirits[id]
+		if entry is Dictionary:
+			var last: String = String(entry.get("last_frame", ""))
+			entry["worn"] = {} if last.is_empty() else {last: 1}
+	var run: Variant = data.get("crucible", {}).get("run", {})
+	if run is Dictionary and run.get("history") is Dictionary:
+		for id in run.history:
+			if run.history[id] is Dictionary and data.spirits.get(id) is Dictionary:
+				run.history[id]["worn"] = data.spirits[id].worn.duplicate()
+	return data
+
+
+## Whether `worn` is {frame id: battles}, every frame known.
+static func valid_worn(catalog: Catalog, worn: Variant) -> bool:
+	if not worn is Dictionary:
+		return false
+	for key in worn:
+		if catalog.part("frames", String(key)).is_empty() or not _count(worn[key]):
+			return false
+	return true
+
+
 ## Whether `data` is a complete save of this schema that the catalog can load.
 static func valid(catalog: Catalog, data: Variant) -> bool:
 	if not data is Dictionary or int(data.get("schema", 0)) != VERSION:
@@ -113,7 +139,8 @@ static func valid(catalog: Catalog, data: Variant) -> bool:
 		var level: int = int(entry.get("level", 0))
 		if level < 1 or level > int(catalog.num("level_cap")) or int(entry.get("xp", -1)) < 0:
 			return false
-		if not entry.get("last_frame") is String or not entry.get("last_build") is String or not entry.get("last_allies") is Array:
+		if not entry.get("last_frame") is String or not entry.get("last_build") is String or not entry.get("last_allies") is Array \
+				or not valid_worn(catalog, entry.get("worn")):
 			return false
 		for ally in entry.last_allies:
 			if not catalog.spirit(String(ally)).get("playable", false):
@@ -224,7 +251,8 @@ static func _valid_crucible(catalog: Catalog, data: Dictionary, block: Dictionar
 	for loadout in run.team:
 		var history: Variant = run.history.get(loadout.spirit)
 		if not history is Dictionary or not history.get("last_frame") is String or not history.get("last_build") is String \
-				or not history.get("last_allies") is Array or not history.get("allies") is Array:
+				or not history.get("last_allies") is Array or not history.get("allies") is Array \
+				or not valid_worn(catalog, history.get("worn")):
 			return false
 	return true
 

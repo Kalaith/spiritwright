@@ -18,7 +18,8 @@ const BUILD_CELLS: Array[String] = SaveSchema.BUILD_CELLS
 const RUN_KEYS: Array[String] = SaveSchema.RUN_KEYS
 
 var catalog: Catalog
-## spirit id -> {"level", "xp", "last_frame", "last_allies"}
+## spirit id -> {"level", "xp", "last_frame", "last_build", "last_allies",
+## "worn": {frame id: battles fought in it}} (worn feeds a frame's resonance)
 var spirits: Dictionary = {}
 ## catalog kind -> Array of unlocked ids, in catalog order.
 var unlocks: Dictionary = {}
@@ -133,7 +134,8 @@ func _apply(data: Dictionary) -> void:
 	for id in data.spirits:
 		var entry: Dictionary = data.spirits[id]
 		spirits[id] = {"level": int(entry.level), "xp": int(entry.xp), "last_frame": String(entry.last_frame),
-			"last_build": String(entry.last_build), "last_allies": entry.last_allies.map(func(ally): return String(ally))}
+			"last_build": String(entry.last_build), "last_allies": entry.last_allies.map(func(ally): return String(ally)),
+			"worn": _counts(entry.worn)}
 	unlocks = {}
 	for kind in Catalog.PART_KINDS:
 		unlocks[kind] = []
@@ -180,7 +182,7 @@ func resolve_slot(slot: int) -> Dictionary:
 func history_of(spirit_id: String) -> Dictionary:
 	var entry: Dictionary = spirits[spirit_id]
 	return {"last_frame": entry.last_frame, "last_build": entry.last_build, "last_allies": entry.last_allies.duplicate(),
-		"allies": _allies_of(spirit_id)}
+		"allies": _allies_of(spirit_id), "worn": entry.worn.duplicate()}
 
 
 func _allies_of(spirit_id: String) -> Array:
@@ -236,7 +238,8 @@ func set_slot(slot: int, key: String, value: String) -> bool:
 				return false
 		"cell":
 			var row: String = value.get_slice(":", 0)
-			if value.get_slice_count(":") != 2 or not row in Catalog.ROWS or not value.get_slice(":", 1).is_valid_int() 					or not Catalog.valid_lane(value.get_slice(":", 1).to_int()):
+			if value.get_slice_count(":") != 2 or not row in Catalog.ROWS or not value.get_slice(":", 1).is_valid_int() \
+					or not Catalog.valid_lane(value.get_slice(":", 1).to_int()):
 				return false
 			for other in range(team.size()):
 				if other != slot and Catalog.cell_of(team[other]) == value:
@@ -273,6 +276,7 @@ func apply_battle(stage: Dictionary, outcome: String, units: Array = []) -> Dict
 	for loadout in team:
 		var entry: Dictionary = spirits[loadout.spirit]
 		entry.last_frame = loadout.frame
+		entry.worn[loadout.frame] = int(entry.worn.get(loadout.frame, 0)) + 1
 		entry.last_build = Builds.build_key(loadout)
 		entry.last_allies = _allies_of(loadout.spirit)
 		report.xp.append(_give_xp(loadout.spirit, stage_xp(stage, int(entry.level), catalog.num(xp_key), loadout.spirit)))
@@ -420,8 +424,16 @@ func build_golem() -> bool:
 	return true
 
 
+## A saved {id: count} with its JSON numbers back to whole numbers.
+static func _counts(raw: Dictionary) -> Dictionary:
+	var counts: Dictionary = {}
+	for key in raw:
+		counts[String(key)] = int(raw[key])
+	return counts
+
+
 func _fresh_spirit(level: int) -> Dictionary:
-	return {"level": level, "xp": 0, "last_frame": "", "last_build": "", "last_allies": []}
+	return {"level": level, "xp": 0, "last_frame": "", "last_build": "", "last_allies": [], "worn": {}}
 
 
 ## A rescued spirit joins at the team's average level so it can fight at once.

@@ -40,7 +40,8 @@ static func level_up_gains(catalog: Catalog, spirit_def: Dictionary, level: int)
 
 
 ## `history` is what the spirit remembers and who stands beside it now:
-## {"last_frame": String, "last_build": String, "last_allies": Array, "allies": Array} (spirit ids).
+## {"last_frame": String, "last_build": String, "last_allies": Array, "allies": Array} (spirit ids),
+## and "worn": {frame id: battles} for a frame's resonance (see resonance_of).
 static func preference(catalog: Catalog, spirit_def: Dictionary, loadout: Dictionary, history: Dictionary) -> Dictionary:
 	var temperament: Dictionary = catalog.temperaments.get(String(spirit_def.get("temperament", "")), {})
 	if temperament.is_empty():
@@ -120,6 +121,10 @@ static func resolve(catalog: Catalog, loadout: Dictionary, level: int, history: 
 	for part_def in [frame, arms, legs]:
 		for effect in part_def.get("effects", []):
 			effects.append(_tagged(effect, part_def.name))
+	var resonance: Dictionary = {} if wild else resonance_of(catalog, frame, history)
+	if bool(resonance.get("active", false)):
+		for effect in resonance.effects:
+			effects.append(_tagged(effect, resonance.name))
 	var is_awake: bool = not wild and awakened(catalog, spirit_def, level)
 	if is_awake:
 		for effect in spirit_def.awakening.effects:
@@ -144,6 +149,7 @@ static func resolve(catalog: Catalog, loadout: Dictionary, level: int, history: 
 		"stats": stats,
 		"breakdown": breakdown,
 		"preference": pref,
+		"resonance": resonance,
 		"awakened": is_awake,
 		"attack": arms.attack,
 		"stable": legs.get("stable", false),
@@ -153,6 +159,20 @@ static func resolve(catalog: Catalog, loadout: Dictionary, level: int, history: 
 		"immune": legs.get("immune", []) + frame.get("immune", []),
 		"effects": effects,
 	}
+
+
+## A frame's resonance for a spirit with `history`: {} when the frame has none,
+## else its name, text and effects with "battles" (fought in this frame so
+## far), "needed" (resonance.battles) and "active" once battles reach needed.
+static func resonance_of(catalog: Catalog, frame: Dictionary, history: Dictionary) -> Dictionary:
+	if not frame.has("resonance"):
+		return {}
+	var result: Dictionary = frame.resonance.duplicate(true)
+	var worn: Dictionary = history.get("worn", {})
+	result["battles"] = int(worn.get(frame.id, 0))
+	result["needed"] = int(catalog.num("resonance.battles"))
+	result["active"] = result.battles >= result.needed
+	return result
 
 
 static func _tagged(effect: Dictionary, source: String) -> Dictionary:

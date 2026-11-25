@@ -44,6 +44,8 @@ func tour() -> void:
 		main.progression.apply_battle(main.catalog.stages[id], "win")
 	while main.progression.build_golem():
 		pass
+	# Pyra has fought five battles in her frame: her card shows the resonance.
+	main.progression.spirits["pyra"].worn[main.progression.team[0].frame] = int(main.catalog.num("resonance.battles"))
 	main.selected_stage = "ruins_stair"
 	main.show_map()
 	await seconds(0.8)

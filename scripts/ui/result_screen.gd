@@ -124,7 +124,9 @@ func _play_rewards() -> void:
 		return
 	var cue: String = ""
 	var rewards: Array = report.get("rewards", [])
-	if not report.get("challenges", []).is_empty() or not report.get("feats", []).is_empty() 			or not report.get("masteries", []).is_empty() or not report.get("milestones", []).is_empty() or not rewards.is_empty() 			or not report.get("achievements", []).is_empty():
+	if not report.get("challenges", []).is_empty() or not report.get("feats", []).is_empty() \
+			or not report.get("masteries", []).is_empty() or not report.get("milestones", []).is_empty() or not rewards.is_empty() \
+			or not report.get("achievements", []).is_empty():
 		cue = "unlock"
 	if rewards.any(func(r: Dictionary) -> bool: return r.kind == "spirits"):
 		cue = "join"

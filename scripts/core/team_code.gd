@@ -8,7 +8,8 @@ extends RefCounted
 ## where check is the first CHECK_BYTES of the deflated bytes' SHA-256, so a
 ## damaged or foreign code is refused before it is inflated.
 ## with each golem [spirit, frame, arms, legs, material, sigil, finish, row,
-## lane, level, last_frame, last_build, [last_allies]].
+## lane, level, last_frame, last_build, [last_allies], battles in this frame]
+## (the last for the frame's resonance).
 
 const Catalog = preload("res://scripts/core/catalog.gd")
 const Builds = preload("res://scripts/core/builds.gd")
@@ -28,7 +29,8 @@ static func encode(catalog: Catalog, progression: RefCounted, stage_id: String) 
 		var entry: Dictionary = progression.spirits[loadout.spirit]
 		golems.append([loadout.spirit, loadout.frame, loadout.arms, loadout.legs, loadout.material,
 			String(loadout.get("sigil", "")), String(loadout.get("finish", "")), loadout.row, int(loadout.lane),
-			int(entry.level), String(entry.last_frame), String(entry.last_build), Array(entry.last_allies)])
+			int(entry.level), String(entry.last_frame), String(entry.last_build), Array(entry.last_allies),
+			int(entry.worn.get(loadout.frame, 0))])
 	return pack([VERSION, stage_id, int(progression.cycle), golems])
 
 
@@ -91,12 +93,12 @@ static func decode(catalog: Catalog, code: String) -> Dictionary:
 
 
 static func _loadout(catalog: Catalog, golem: Variant) -> Dictionary:
-	if not golem is Array or golem.size() != 13 or not golem[12] is Array:
+	if not golem is Array or golem.size() != 14 or not golem[12] is Array:
 		return {}
 	for index in [0, 1, 2, 3, 4, 5, 6, 7, 10, 11]:
 		if not golem[index] is String:
 			return {}
-	if not golem[8] is float or not golem[9] is float:
+	if not golem[8] is float or not golem[9] is float or not golem[13] is float or int(golem[13]) < 0:
 		return {}
 	var loadout: Dictionary = {"spirit": golem[0], "frame": golem[1], "arms": golem[2], "legs": golem[3],
 		"material": golem[4], "sigil": golem[5], "finish": golem[6], "row": golem[7], "lane": int(golem[8])}
@@ -120,7 +122,8 @@ static func _loadout(catalog: Catalog, golem: Variant) -> Dictionary:
 	if golem[11].length() > 200 or golem[12].any(func(id): return not id is String or not id in catalog.player_spirit_ids):
 		return {}
 	loadout["level"] = level
-	loadout["history"] = {"last_frame": last_frame, "last_build": golem[11], "last_allies": golem[12].duplicate()}
+	loadout["history"] = {"last_frame": last_frame, "last_build": golem[11], "last_allies": golem[12].duplicate(),
+		"worn": {loadout.frame: int(golem[13])}}
 	return loadout
 
 

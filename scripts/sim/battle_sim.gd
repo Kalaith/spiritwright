@@ -216,7 +216,8 @@ func _strike(unit: Dictionary, target: Dictionary, scale: float, main: bool) -> 
 
 ## A ready front-row Shield golem in the same or a neighbouring lane, nearest first.
 func _guard_for(target: Dictionary) -> Variant:
-	var guards: Array = units.filter(func(u): return u.alive and u.side == target.side and u.row == "front" 			and u.attack.get("intercept", false) and u.intercept_ready and abs(int(u.lane) - int(target.lane)) <= 1)
+	var guards: Array = units.filter(func(u): return u.alive and u.side == target.side and u.row == "front" \
+			and u.attack.get("intercept", false) and u.intercept_ready and abs(int(u.lane) - int(target.lane)) <= 1)
 	return _nearest(target, guards) if not guards.is_empty() else null
 
 

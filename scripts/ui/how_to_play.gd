@@ -100,6 +100,8 @@ func lines(index: int) -> Array[String]:
 				"# The body",
 				"Frame: the body's build and size. Arms: the attack itself (blades, hammers, bows, cannons, shields) and which enemy row it aims at. Legs: speed and footing (Pillar Legs cannot be Stunned, Spider Legs hunt the weakest enemy). Material: shifts stats and may react with the spirit's element. Sigil: one extra effect that triggers in battle.",
 				"Hover or focus a stat in the laboratory to see where every point comes from. Rebuilding is free.",
+				"# Resonance",
+				"A spirit remembers the frames it has fought in. After %d battles in one frame, wins or losses, it resonates with that frame and wakes an extra effect whenever it wears it again; the golem card counts the battles. Resonance only ever adds: a new frame starts its own count and loses nothing." % int(_num("resonance.battles")),
 			]
 		2:
 			return [

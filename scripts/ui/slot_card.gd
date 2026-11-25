@@ -86,6 +86,15 @@ func _ready() -> void:
 		column.add_child(Style.wrapped("%s: %s" % [pref.label, state], 13, Style.GOOD if pref.active else Style.MUTED))
 		column.get_child(-1).tooltip_text = pref.text
 		column.get_child(-1).mouse_filter = Control.MOUSE_FILTER_PASS
+	# Resonance: lit once the spirit has fought enough battles in this frame.
+	var resonance: Dictionary = golem.resonance
+	if not resonance.is_empty():
+		var state: String = "RESONATING" if resonance.active else "%d of %d battles in this frame" % [
+			mini(int(resonance.battles), int(resonance.needed)), int(resonance.needed)]
+		var line := Style.wrapped("Resonance %s: %s" % [resonance.name, state], 13, Style.GOLD if resonance.active else Style.MUTED)
+		line.tooltip_text = resonance.text
+		line.mouse_filter = Control.MOUSE_FILTER_PASS
+		column.add_child(line)
 	var reaction: Dictionary = golem.reaction
 	var spirit: Dictionary = catalog.spirit(loadout.spirit)
 	var notes: Array[String] = []
@@ -101,6 +110,8 @@ func _ready() -> void:
 		catalog.part("legs", loadout.legs).text,
 		"%s: %s" % [spirit["trait"].name, spirit["trait"].text],
 	])
+	if not resonance.is_empty():
+		notes.append("%s (resonance%s): %s" % [resonance.name, "" if resonance.active else ", not yet", resonance.text])
 	if golem.awakened:
 		notes.append("%s (awakened): %s" % [spirit.awakening.name, spirit.awakening.text])
 	if not String(loadout.sigil).is_empty():
