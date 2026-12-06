@@ -5,7 +5,8 @@ Spiritwright is a 2D, browser-playable Godot game: a PvE, collection-focused aut
 Read before working:
 
 - `docs/GAME_DESIGN.md`: the game design document. Respect its pillars; it is the source of truth for intent.
-- `README.md`: how to run, check and publish, and the prototype decisions taken for the GDD's open questions.
+- `README.md`: the game and how it plays.
+- `docs/DEVELOPMENT.md`: how to run, check and publish, the data formats, and the prototype decisions taken for the GDD's open questions.
 
 ## Product invariants
 

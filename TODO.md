@@ -18,7 +18,7 @@ that an existing workshop can reach the new content through the packaged game.
 - [ ] Check team-code replays in the packaged game. Export a code for a post-game team,
   import it into a separate disposable profile and run Watch a replay twice. Compare the
   team, seed and battle log and verify watching leaves that profile's campaign rewards
-  untouched. Record the Windows build hash and outcome in `README.md`.
+  untouched. Record the Windows build hash and outcome in `docs/DEVELOPMENT.md`.
 
 ## Rules that still hold
 

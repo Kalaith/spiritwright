@@ -1,137 +1,106 @@
 # Spiritwright
 
-A 2D, browser-playable PvE auto-battler built in Godot 4.7.2. Collect spirits, build golem vessels for them from frames, arms, legs and sigils, arrange a team of up to six on a 3x2 board and watch a deterministic battle decide whether your theory works. Design: [docs/GAME_DESIGN.md](docs/GAME_DESIGN.md); outstanding work: [TODO.md](TODO.md).
+**Collect spirits. Build them bodies. Prove your theory in battle.**
 
-## What is in this build
+Spiritwright is a 2D auto-battler about collecting and building. You are a spiritwright: you build golem vessels so that spirits, which have no bodies of their own, can fight. Each spirit has its own personality, element and way of growing. Its body is a workshop decision. You can rebuild it before any fight.
 
-- **28 collectable spirits**: Pyra (Fire, Brash), Neris (Water, Calm) and Odo (Earth, Stubborn) to start, Briar, Volta and Sefa rescued in the campaign, Vesper from the Crucible, and every one of the 21 wild spirits can be recruited too. Each has its own base stats, growth rates, a trait, a temperament preference and an awakening. A recruitable wild spirit is a `wild` entry with a `title`, `temperament`, `description` and `awakening`; as an enemy it still fights in its wild form (no awakening, no temperament: `Builds.resolve(..., wild = true)`), so recruiting changes no stage's balance. The collection splits roughly 60/30/10 by how hard a spirit is to bring in:
-  - **16 found by playing** (59%): the three starters and 13 first-clear stage rewards, about two per region (Rubble Imp, Moss Wisp, Briar in the Ruins; Bog Lurker, Reed Sprite, Volta in the Fen; Ash Hound, Dust Devil, Sefa on the Steppe; Gale Kite, Frost Wisp in the Frostspine; Storm Hawk, Thunder Drake on the Storm Crown).
-  - **8 from challenges** (30%): Cinder Mote, Brine Sprite, Root Warden, Spark Newt, Fen Mother, Slag Brute, Rime Ogre and Volt Shade, each from one stage challenge where it is fought.
-  - **4 from extreme feats** (14%): the Kiln Tyrant (Trial by Fire: beat the Great Kiln with a single golem), the Crag Sovereign (Skeleton Crew: a whole playthrough never fielding more than three golems), the Storm Sovereign (Unbroken: a whole playthrough, every stage, boss and the Storm Crown, without a golem of yours ever falling) and Vesper (Boss Royale: complete the Crucible's Classic Royale).
-  - **Vesper, the Crucible Spirit** (Echo, Restless) has no home material: the Echo element reacts a little with every material (Echoing Stone, Grove, Frost, Bell, Prism, Mire, Shard and Spark). Its trait, Adaptation, gives a modest stat bonus that depends on its frame (a trait's `by_frame`), and Restless spirits prefer a golem built differently from their last battle (`prefers_new_build`, judged on each spirit's remembered `last_build`).
-- **Codex challenges**: two on every stage (72), in each region file (`data/regions/<id>.json`) as a stage's `challenges` list (`id`, `name`, `text`, `rules`, `rewards`, optional `"extreme": true`). Any win whose golems keep every rule meets one, first clear or replay, and it stays met across playthroughs. Rules are a fixed vocabulary checked against the finished battle's golems (`challenges.gd`): `no_falls`, `front_stands` (no front-row golem falls), `max_golems`, `forbid_elements`, `only_elements`, `only_materials`, `forbid_arms`, `attack_kind`, `empty_row`, `no_sigils`, `require` (some golem matches every given field: spirit, element, frame, arms, legs, material, sigil, row), `max_level` and `min_cycle`. The scouting report lists a stage's challenges, the result screen names the ones met and the ones still open.
-- **Region mastery**: meeting every challenge in a region (Trial by Fire included on the Steppe) masters it and unlocks that region's sigil, found nowhere else: Warden's Seal (Ruins: team Ward at the start, team Regen when hurt), Mire Lantern (Fen: Soak and arc), Kiln Heart (Steppe: deep Burn, kills hurry the team), Rime Crown (Frostspine: slows every enemy at the start, attacks chill) Tempest Eye (Storm Crown: lightning on every enemy each turn, attacks Expose) and Tidewarden's Pearl (Shattered Shore: team Ward at the start, the most wounded ally mends each turn). A region's optional `mastery` in its region file holds `name`, `text` and part `rewards`; a save that already met them all gets the reward on load.
-- **Feats**: rules on a whole playthrough (`feats` in `campaign.json`), judged the moment its last stage is cleared, against the playthrough record: `no_falls`, `no_losses`, `max_golems` (most fielded in one battle) and `min_cycle`. The result screen says when a battle puts a feat out of reach for the rest of the playthrough.
-- **The Codex** (from the map): every spirit with its portrait and how to find it (tap one for its **Journal** page: description, stats at Lv 1, growth and now, trait and awakening, and the frames, arms, legs and materials its temperament, trait and element favour; a spirit not yet found shows only its silhouette and how to bring it in), every challenge by region (pick a stage to go there), and the feats with this playthrough's record.
-- **Resting spirits learn by watching**: spirits not in a golem earn `xp.resting` (half) of what a battle would give them, so the bench keeps pace and any recruit can be fielded without grinding.
-- **Awakenings**: at Lv 5 every spirit grows a second trait (Pyra's Wildfire, Neris's Floodwall, Odo's Rumble, Sefa's Tailwind, Volta's Overcharge, Briar's Bloom). The roster shows what each will become; the result screen announces it.
-- **4 frames** (Bulwark, Strider, Conduit, Colossus), **11 arms** (Hammer, Shield, Spirit Cannon, Bow, Aegis, Pike, Lantern, Chain Flail, Twin Blades, Storm Staff, Reaper Scythe), **6 legs** (Pillar, Spider, Tower, Stilts, Crawler Treads, Ice Skates) and **16 sigils** (Ember Sigil, Guard Bell, Surge Lens, Moss Charm, Stoneskin Rune, Mending Rune, Leech Fang, Thorn Crest, War Drum, Hunter's Brand, Frost Sigil, Vengeance Idol, Cleansing Charm, Hex Eye, Storm Coil, Phoenix Ember). Every part changes behaviour, not just stats. The later parts bring their own mechanics: armour pierce (Pike), splash onto row neighbours (Flail), two hits per turn (Twin Blades), execute below half HP (Scythe), heal-on-hit (Lantern), a back-row damage bonus (Stilts), status immunity (Treads, Colossus), life drain, thorns, slowing, Weaken and Expose, cleansing, a team surge when an ally falls and a once-per-battle revive. The defensive options: Shield Arms intercept, Aegis Arms ward their lane every turn, Tower Legs brace the front row (-25% attack damage), the Stoneskin Rune hardens when struck and the Mending Rune heals the most wounded ally each turn.
-- **8 body materials**: Stone and Wood from the start, Ice (Sunken Court), Crystal (Glimmer Shards), Bogwood (Fen Mother), Bronze (Cinder Kiln), Obsidian (Kiln Tyrant) and Fulgurite (Charged Vault). Each shifts stats and changes the golem's look. Some react with the spirit's element: Kindling (Fire in Wood: high STR/MAG, almost no DEF/RES, singes attackers), Steam (Fire in Ice), Glacier (Water in Ice), Heartwood (Nature in Wood), Living Rock (Earth in Stone), Live Wire (Lightning in Bronze), Wind Chime (Wind in Crystal), Mangrove and Bog Spring (Nature / Water in Bogwood), Magma Heart and Basalt (Fire / Earth in Obsidian), Thunderglass and Singing Glass (Lightning / Wind in Fulgurite). Wild spirits use them too: the lead cinder motes are kindling, the brine sprite is ice and the Root Warden is heartwood.
-- **Up to 6v6 automated battles** on a 3x2 board per side (three lanes, front and back rows) with Burn, Soaked, Ward, Stun, Taunt, Regen, Weaken and Expose, interceptions, chained damage and a readable combat log.
-- **One golem to start**: the campaign opens with a single golem (Pyra in a kindling body) while Neris and Odo rest. The Mossy Gate and Sunken Court each yield a **golem core**, and the first stage of the Fen, Steppe and Frostspine one more, so the team is three golems through the Ruins, four in the Fen, five on the Steppe and six from the Frostspine on; spend each core in the **Golem Laboratory** to build another body for a resting spirit. Enemy teams match yours: one at the Gate, then three, four, five and six per region (the first stage of a region is fought before its core arrives).
-- **Six regions, 36 stages**, each drawn as an illustrated map with a landmark for every stage, fog over places not yet reached, and your golems walking to whichever stage is selected; `<` and `>` step between regions you have reached. The **Ancient Ruins** (Lv 1-5, the Root Warden), **Glimmer Fen** (Lv 5-9, the Fen Mother), **Ember Steppe** (Lv 7-13, the Kiln Tyrant), **Frostspine Pass** (Lv 13-17, the Crag Sovereign) and **Storm Crown** (Lv 16-20, the Storm Sovereign) bring 21 wild spirits. Past the finale, the **Shattered Shore** (Lv 18-23, the Drowned Throne: the Fen Mother and the Crag Sovereign together) is a post-game region of tide caves built from the same wild spirits, with its own material (Tidepearl: RES and HP, reacting with Water, Nature and Echo) and boss sigil (Tidal Crest). Part and spirit rewards are spread through every region: an ordinary stage gives at most one or two, a boss two to four. Later wild spirits field the new parts too. Each region has one optional branch stage.
-- **XP from the fight, not a flat amount**: the enemies' average level times `xp.per_stage_level`, scaled by first clear / replay / loss, and by how far the spirit's level sits below or above that average (`xp.level_gap_step`, clamped to `xp.min_factor`-`xp.max_factor`). Each level costs `xp_per_level + xp_per_level_growth x (level - 1)` up to `level_cap` 50. Costs and XP both grow linearly with level, and the strong level-gap factor pulls spirits toward the stage levels, so playing each stage once keeps pace without grinding. The campaign ends around Lv 20; the rest is for New Game+.
-- **New Game+**: once the Storm Crown (the stage marked `"finale": true`) falls, the map offers New Game+. Every stage is fought again, and its first-clear rewards are given again (parts and spirits you own are skipped, and cores only fill empty cradles). Wild spirits are `new_game_plus.level_step` (15) levels stronger per cycle, up to `level_cap`. Spirits, levels, parts and golems carry over. Each playthrough keeps a record of golems fallen, battles not won and the most golems fielded in one battle.
-- **The Shifting Crucible** (from the map once the Storm Crown has fallen): a boss gauntlet for one locked team. Beginning a run locks the laboratory team as it stands (up to six golems, spirits, parts, materials, sigils and cells) for six encounters and a final; health and statuses reset between encounters, one defeat or timeout ends the run, and the next run starts again from the first encounter. Every golem on both sides fights at the tier's level (Adept: yours Lv 20, enemies 2 above; Master, opened by Boss Royale: Lv 30 and 8 above; Grandmaster, opened by Master's Royale: Lv 40 and 10 above), each enemy also carrying its own `offset`, so the test is the team's composition, not its levels. Crucible battles give no XP and take nothing. Each encounter tests something different (Sustain, Defence, Retaliation, Reach, Status, Protection, Speed, Control, Magic, Attrition) with existing bosses and wild spirits; the whole sequence can be scouted, enemy by enemy, before a run begins. The **Classic Royale** is a fixed sequence; a **Shifting Royale** draws six of the ten encounters, their order, a variant of each court and one of three finals from its seed (shown, and kept for the next attempt). Records keep the best step reached, runs, completions and the last five winning teams per Royale and tier. **Milestones** (`milestones` in `crucible.json`, rules `reach`, `complete`, `mode`, `tier`, `max_golems`) bring Vesper, titles shown on the map and cosmetic **vessel finishes** any golem can wear (a recoloured trim and a halo; they never change a fight). Encounters beaten are Codex entries in the Codex's Crucible tab.
-- **Title**: Continue, New Game, How to play, Settings, Credits (the game's lines, then Godot's licence and every notice the engine is built with, read from the engine) and, on desktop builds, Quit; the version (`config/version`) sits in the corner.
-- **Achievements** (`data/achievements.json`, the Codex's Achievements tab): 30 entries, each following one record that only grows (stages won or the New Game+ cycle, challenges and extreme challenges met, regions mastered, feats, Crucible milestones, spirits with you), so they need no saved state of their own and stay unlocked; a battle's result lists any it just unlocked (`scripts/core/achievements.gd`). A store's achievements are only a mapping from these ids.
-- **Team codes and replays**: every campaign result shows a team code (`SW1.` and base64url of a checked, deflated payload: the stage, the New Game+ cycle, and each golem's spirit, parts, cell, level and memory of its last battle; `scripts/core/team_code.gd`). Watch a replay, on the title, plays that battle again from the stage's seed, the same log every time; a replay gives and changes nothing.
-- **Settings** (from the title, the map or a battle): master, effects, music and background volume, mute, interface size (75-125 %, applied when the slider is let go; the laboratory, Codex and Crucible re-flow to fit), full screen, screen shake and the first-run tips. They live in `user://settings.json`, apart from the save, through the toolkit's SettingsStore and settings page (`scripts/ui/game_settings.gd`).
-- **Background sound**: each region's scene, the Crucible and the workshop screens (map, laboratory, Codex) have their own ambience bed of wind, rain, hiss and drones, synthesised at first use from a fixed seed (no audio files; `scripts/ui/ambience_beds.gd`) and crossfaded by the toolkit's Ambience player on its own `Ambience` bus.
-- **Sound effects and music**, synthesised from fixed seeds at start (no audio files): on a worker thread on desktop, and a cue or a few notes per frame in the single-threaded web build, so the title never stalls. Battles replay their event log as sound (`scripts/ui/battle_sounds.gd` maps every event kind to a cue, or marks it quiet): blows by attack kind, heavy blows, falls, Burn, Soaked, Ward and Stun landing, traits and sigils firing, heals, and victory and defeat stings, gated on real time so 4x stays clean. Every button clicks and every dropdown pick sounds; the result screen chimes for an unlock, a spirit joining or an awakening (`sound_bank.gd`). Three looping songs in D (`music_tracks.gd`): the title theme, a walking tune for the map and workshop screens, and a drummed battle loop, crossfaded by the toolkit's MusicPlayer on the `Music` bus; effects play on `Effects`.
-- **First-run guidance**: the first visit to the map, the laboratory (spirit, parts, formation) and a battle (its controls, with the replay held still) shows a short card of tips (`scripts/ui/tips.gd`). Each tip shows once and is remembered in the settings file, not the save, so a new game does not repeat them; Skip tips turns the rest off and Settings turns them back on. **How to play** (from the title, and Help on the map) covers the goal, building a golem, rows and lanes, aiming, statuses, temperaments, material reactions and the battle controls, with numbers, temperaments and reactions read from the catalog (`how_to_play.gd`).
-- **Laboratory cards** are named for the spirit inside. Every dropdown choice shows what it would change (`STR +2  DEF -1`) before it is picked, the headline (temperament and material reaction) stays in view, and the full rules of the arms, legs, trait, awakening and sigil fold behind Rules, for every card at once, so three cards fit a 1280x720 screen.
-- **The title's light carries through** (`scripts/ui/mood.gd`): every screen backdrop, the map, the battle and the result screen get the title's warm lantern wash from the upper right, a vignette and a faint grain; panels are warm-edged, slightly translucent and cast a soft shadow.
-- **Defeat teaches** (`scripts/ui/defeat_lessons.gd`): a lost battle's result names who fell first and to whom, which enemy did the most of the damage the team took, and a status that kept landing with nothing to wash it off (with the parts that answer it), then points at the scouting report.
-- **Keyboard and gamepad**: every screen opens with a control focused (the map itself on the map, where left and right choose a stage and Enter or A fights it); arrows or the D-pad move between controls, Esc or B goes back, F1 or Start opens the settings, and in battle Space or Y pauses, F or the right bumper changes speed and S or X skips. The gamepad buttons for speed, skip and settings can be moved on the settings page's Controls tab (the toolkit's PadBindings). Checked by capture at the Steam Deck's 1280x800 (`12_deck_map`).
-- **Battle staging** (`scripts/ui/battle_stage.gd`): the camera frames the cells in use, so a small fight fills the field and a 6v6 stays whole; a struck golem flinches away from the blow and a fallen one tips back into dust. Floaters over one golem push the older ones up rather than piling, and name plates sit above every golem, clear of the lane above, dimmed unless their golem is attacking or attacked.
-- **Screen shake**: heavy blows and falling golems jolt the battle scene (never the controls) in proportion to the damage, through the toolkit's Shake; the setting turns it off.
-- **Persistent saves** (IndexedDB in the browser, `user://` on desktop) through the toolkit's JsonSave: staged writes, a backup, recovery from it, a damaged or newer save kept rather than overwritten, and the old save kept as `.previous` when a new game starts.
+You prepare the team and the battle plays itself. Pick your spirits, build their golems from frames, arms, legs and sigils, place up to six of them on a 3x2 board and press Fight. The battle is decided entirely by what you built, and every blow, status and trigger is shown as it happens.
 
-## Answers to the GDD's open questions
+It plays in the browser and on Windows, with mouse, touch, keyboard or gamepad.
 
-| Question | Decision |
-| --- | --- |
-| Combat representation | Side view, two teams of up to six, each golem in one of six cells: three lanes (top to bottom) by two rows. |
-| Battle cadence | Timed initiative: gauges fill by SPD each tick; arms set the action cost (Hammer slow, Shield fast). |
-| Spirit acquisition | Three tiers: first-clear stage rewards, stage challenges and extreme feats (about 60/30/10). New recruits join at the team's average level. |
-| Growth variance | Smoothed, not rolled: each level adds the growth % to a running total and every 100 is +1. No unlucky spirits. |
-| Arms vs weapon | Arms define the attack; there is no separate weapon slot. One sigil slot. |
-| Rebuild economy | Free. Unlocked parts are blueprints usable by any number of golems. |
-| Team size | Up to 6 (`team_size`, at most the six cells). The campaign starts with one golem; `"cores"` stage rewards let the laboratory build more. Save schema 4 adds unspent `cores`; schema 3 saves keep their three golems. Schema 5 adds each golem's `lane`; older saves fill each row's centre lane first. Schema 6 adds the New Game+ `cycle` and the playthrough `run` record; a schema 5 save already under way starts with a spoiled record. Schema 7 adds the met `challenges` and `feats` (empty for older saves). Schema 8 adds the `crucible` block (run in progress, records, milestones, encounters beaten, title, last run), each spirit's `last_build` and an optional cosmetic `finish` per golem. Migrations and validation live in `save_schema.gd`. |
-| Affinity | Both: universal status rules (Soaked puts out Burn, blocks new Burn, slows and takes +30% magic damage) plus per-spirit traits. |
-| Compatibility | Temperament bonuses, and Resonance: after `resonance.battles` (5) battles in one frame a spirit wakes that frame's `resonance` effect (`parts.json`) whenever it wears it, counted per spirit in the save's `worn` (schema 9). Only ever additive. Tags (Brash, Calm, Stubborn), a new frame (Curious), the back row (Patient), an ally from the last battle (Loyal) or a changed build (Restless). |
-| Materials | One per golem (`material` in a loadout), from `parts.json` `materials`. Reactions are data: `reactions.<element>` holds stats and effects in the same vocabulary as traits. Save schema 3 adds materials; schema 2 saves rebuild every golem in stone and unlock what the start and cleared stages grant. |
-| Unlocked traits | One Awakening per spirit at `balance.awaken_level` (5): a second data-driven trait, never a stat penalty. |
-| Visuals | Procedural 2D golems assembled from part silhouettes at runtime (`golem_frames.gd`, `golem_legs.gd`, `golem_parts.gd`), each frame with its own head, shaded and textured by material (cracks, grain, sheen, rivets, facets); the element shows as core and eye colour plus a letter; reactions add an animated aura (`golem_fx.gd`). Battles play in front of a drawn ruins backdrop; bosses (`"boss": true` on a wild spirit) stand larger. |
+![The campaign map](docs/verification/02_map.png)
 
-Targeting rules: each arms' attack has an `aim` row. Hammer, Shield, Aegis and the Spirit Cannon aim at the front row, Bow Arms at the back row; the enemy in that row whose lane is nearest the attacker's is struck, and the other row is only reached once the aimed row is empty. So a hammer cannot touch the back row while anyone stands in front. Spider Legs ignore this and hunt the lowest-HP enemy anywhere. A Taunting enemy overrides everything (nearest Taunter first). Melee from the back row strikes at `battle.back_row_melee_factor` (half) power, except on Spider Legs. Front-row Shield Arms take one hit aimed at a back-row ally in their own or a neighbouring lane between their turns.
+## How a turn of play goes
 
-Effect vocabulary (traits, awakenings, sigils, reactions and parts, validated by `catalog.gd`): triggers `battle_start`, `turn_start`, `hit`, `hurt`, `low_hp`, `kill`, `ally_death` (a teammate falls) and `fatal` (a blow would destroy the owner; fires once); actions `status` (burn, soaked, taunt, regen, stun, weaken, expose), `ward`, `heal`, `damage`, `haste` (action gauge; a negative amount slows), `chain` and `drain` (on hit, a `fraction` of the damage), `cleanse` (clears Burn, Soaked, Weaken, Expose and Stun) and `revive` (on `fatal`, to `self`: HP set to a `fraction` of max); receivers `self`, `target` (on hit), `attacker` (on hurt), `team`, `allies`, `enemies`, `lane` (the owner and whoever shares its lane) and `wounded` (the ally or owner with the lowest share of HP, if anyone is hurt). Frames, arms and legs may all carry `effects`. Arms attacks take optional `pierce` (armour ignored), `splash` (share dealt to the target's row neighbours), `execute` (extra power against targets below half HP) and `strikes` (blows per action). Legs may carry a `brace` fraction (front-row damage taken), a `perch` fraction (back-row damage dealt) and, like frames, an `immune` list of statuses. Weaken and Expose strengths are `status.weaken_fraction` and `status.expose_fraction`. Amounts are `flat` plus `stat` x `fraction` of the owner's stat.
+1. **Choose a stage** on the illustrated campaign map. The scouting report shows the enemy team, where each enemy stands, its level and parts, the rewards and the stage's challenges.
+2. **Go to the Golem Laboratory.** Put a spirit in each golem and pick its frame, arms, legs, body material and sigil. Before you choose a part, the laboratory shows what it would change.
+3. **Arrange the formation.** There are three lanes and two rows. Front-row golems take the hits and back-row golems shoot over them. A golem's arms decide which row it can reach.
+4. **Watch the fight.** Golems act when their initiative gauges fill. You can pause, speed up to 4x or skip, but you cannot step in.
+5. **Read the result.** It shows who did what, the XP earned, any parts and spirits unlocked, and the challenges you met. A loss tells you what went wrong: who fell first, which enemy did the most damage and which status you had no answer to.
 
-## Adding regions and stages
+Losing never costs you a spirit or any progress, and it still gives XP.
 
-The campaign is all data: `data/campaign.json` holds the start, the feats and the regions in order, and each region (its terrain, stages, challenges and mastery) lives in `data/regions/<id>.json`; `catalog.gd` validates it at startup and refuses to run with a readable error if anything is wrong.
+![The Golem Laboratory](docs/verification/03_laboratory.png)
 
-- **A region** is an entry in `regions` (shown in list order): `id`, `name`, `text`, a `laboratory` (`name`, `map_pos`: the start of its trails, and a button into the laboratory) and a `terrain` block: `seed`, hex colours `ground`, `dirt`, `rock`, `wall`, `water`, colour lists `patches` and `canopy`, and layout lists `stream` (points; `[]` for none), `walls` (`[start, end, height]`) and `woods` (`[centre, radius]`).
-- **A stage** goes in its region's `stages`: unique `id`, `name`, `text`, `map_pos`, `landmark`, `requires` (stage ids, from any region), `seed`, 1-6 `enemies` (loadouts with a `level` and a `row` + `lane` 0-2, each in its own cell; any spirit from `spirits.json` or `spirits_wild.json`), `rewards` (`{}` for XP only), optional `"boss": true` and optional `clear_text` shown on the first win.
-- Map positions are in an 860x560 space; landmarks rise about 110 px above the marker and the name sits below it. Landmarks: `gate`, `court`, `stair`, `cloister`, `vault`, `heart`, `bridge`, `hut`, `tower`, `kiln`, `spire`, `camp`, `monolith`, `peak`.
-- A region opens once any of its stages is reachable, so its first stage should require the previous region's boss. Trails from stages in other regions start at the laboratory.
-- A stage may list `challenges` (see Codex challenges above); `"finale": true` marks the one stage whose fall completes a playthrough. `sim_checks.gd` checks that every playable spirit joins exactly one way and that the collection stays near 60/30/10.
-- New wild spirits go in `spirits_wild.json` `wild` using the effect vocabulary below; give one a `title`, `temperament`, `description` and `awakening` to make it recruitable, and a source (a stage, challenge or feat reward). Run the checks and `-- --report` after adding stages to see the level curve and win rates; the report also lists how often random builds that keep each challenge's composition rules meet it, now and ten levels on (25 for an extreme one).
-- **XP rates** are whole-number percentages: `balance.json` `xp.gain_percent` scales every spirit's XP (80 = 20% less), and an optional `xp_percent` on a spirit in `spirits.json` or `spirits_wild.json` scales that spirit on top of it (100 when absent).
+## Spirits
 
-## Adding Crucible encounters
+The **spirit is the character**; the body is replaceable. There are **28 spirits to collect**. Each has its own base stats, growth rates, a trait and a temperament. Growth is smoothed rather than rolled, so no spirit comes out unlucky.
 
-The Crucible is all data in `data/crucible.json`, validated by `crucible_rules.gd` at startup.
+- **Seven elements:** Fire, Water, Earth, Wind, Lightning, Nature and the strange Echo. An element is a spirit's identity, not its job. A Water spirit can be a fortress and a Fire spirit can be a healer.
+- **Temperaments** make some builds better without ruling any out. A Brash spirit fights harder in a close-range body, and a Calm one is steadier built to guard others. A Stubborn spirit likes a heavy body that will not budge, and a Patient one prefers the back row. A Curious spirit wants a frame it did not use last time, a Loyal one wants to fight beside last battle's allies, and a Restless one wants a different build every fight.
+- **Awakenings:** at level 5 every spirit grows a second trait, such as Pyra's Wildfire, Neris's Floodwall or Odo's Rumble.
+- **Resonance:** after five battles in one frame, a spirit wakes that frame's hidden effect whenever it wears it again.
+- **Resting spirits learn by watching.** Spirits on the bench earn half XP, so anyone you recruit can join the team without grinding.
 
-- An **encounter** in `encounters` (or a **final** in `finals`) has `id`, `name`, `test` (the one word the scouting shows), `seed`, `text` and `variants`: one or more enemy teams of 1-6 loadouts, each with an `offset` added to the tier's level plus its `enemy_bonus`. A Classic Royale always fights variant 0; a Shifting Royale picks one by seed.
-- `classic` lists `encounters_per_run` encounter ids and a `final`. A Shifting Royale draws from every encounter and final, so adding one widens it without touching the Classic.
-- A **tier** has `id`, `name`, `level`, `enemy_bonus`, `text` and an optional `requires` (a milestone id). Milestones reward `spirits`, `titles` and `finishes` (each `finishes` entry has a `color`).
-- Run `-- --crucible` after any change: for every encounter and variant it prints the win rate of 150 random six-golem teams at Adept, the parts most over- and under-represented among the wins (what the encounter asks for), how many of the seven each team would win one by one (a flat spread means the encounters test different things), how far they get in a real run, and a few teams that finished. The checks fight hand-built teams of three different shapes through the Classic Royale and expect each to finish, and a team of many small burning blows to fall at the Bellows.
+You start with Pyra (Fire, Brash), Neris (Water, Calm) and Odo (Earth, Stubborn). About 60% of the rest join simply by playing. Around 30% are won by meeting stage challenges, and the last 10% need extreme feats. Every wild spirit you face can be recruited.
 
-## Layout
+The **Codex** has a Journal page for each spirit, with its portrait, story, stats, growth and the parts its temperament and element favour. A spirit you have not found yet appears as a silhouette with a hint about where to find it.
 
-```
-data/                 catalogs: spirits (+ spirits_wild), parts, campaign (+ regions/, one file per region), balance, crucible
-scenes/main.tscn      single scene; scripts/main.gd swaps screens
-scripts/core/         catalog (load + validate), campaign_rules (campaign.json validation), builds (stat resolution, growth),
-                      experience (XP and levels), challenges (challenge and feat rules), progression (save state),
-                      save_schema (save validation and migrations), crucible (gauntlet rules), crucible_rules
-                      (crucible.json validation), crucible_record (the Crucible's saved state)
-scripts/sim/          battle_sim.gd: deterministic simulation and event log
-scripts/ui/           title, campaign map (terrain, landmarks, wild landmarks), golem laboratory, battle playback and backdrop, results, the Codex, the Crucible (screen, records, results), enemy cards, golem art and reaction fx, settings, ambience beds, sound effects and music, tips and How to play
-addons/hatchery/      the shared WebHatchery Godot toolkit, linked from ../godot_toolkit (not committed): saves,
-                      JSON and data rules, balance lookups, seeded picks, screen switching, settings store and page,
-                      ambience, screen shake, check and capture runners
-tools/                sim_checks.gd (headless checks on the toolkit's check runner, + balance report), capture.gd
-                      (screenshots, on the toolkit's capture runner), checks/ (check_module: the shared catalog and
-                      battle helpers; checks_progression, checks_battle, checks_collection, checks_crucible,
-                      checks_settings, checks_sound: the scenarios; balance_report: the campaign report)
-```
+## Building golems
 
-## Running and checking
+Unlocked parts are blueprints, so any number of golems can use them, and rebuilding costs nothing. Every part changes how a golem behaves, not just its numbers.
 
-The game loads the shared toolkit (`../godot_toolkit`) as `res://addons/hatchery/`. After cloning, link it once (a directory junction, not committed here):
+- **4 frames:** Bulwark, Strider, Conduit and Colossus.
+- **11 arms** set how a golem attacks. Hammers hit hard but slowly. Shields step in front of blows aimed at the back row. A Pike pierces armour, a Chain Flail splashes onto neighbours and Twin Blades strike twice. A Reaper Scythe finishes off wounded foes, and a Lantern heals as it hits.
+- **6 legs** set speed and position. Spider Legs hunt the weakest enemy anywhere, and Tower Legs brace the front row. Stilts reward the back row, and Crawler Treads shrug off statuses.
+- **16 sigils** are one-slot tricks: burning, lifesteal, thorns, war drums, cleansing charms, and a Phoenix Ember that brings a golem back once a battle.
+- **9 body materials:** Stone, Wood, Ice, Crystal, Bogwood, Bronze, Obsidian, Fulgurite and Tidepearl. Each shifts the golem's stats and changes how it looks. Some react with the spirit's element. Fire in Wood becomes **Kindling**: huge damage, almost no defence, and it singes attackers. Water in Ice becomes a **Glacier**, Lightning in Bronze a **Live Wire** and Earth in Obsidian **Basalt**. Echo, the odd element out, reacts a little with every material. There are 24 reactions to find.
 
-```powershell
-..\godot_toolkit\tools\Link-Toolkit.ps1 -ProjectDir .
-```
+## Battles
 
-```powershell
-.\Run.ps1                                     # run in the editor's game window
-$godot = 'C:\Program Files\Godot\Godot_v4.7.2-stable_win64_console.exe'
-& $godot --headless --path . --script res://tools/sim_checks.gd               # checks
-& $godot --headless --path . --script res://tools/sim_checks.gd -- --only=save # scenarios whose name contains "save"
-& $godot --headless --path . --script res://tools/sim_checks.gd -- --report   # + balance report (campaign and Crucible, ~1.5 min)
-& $godot --headless --path . --script res://tools/sim_checks.gd -- --crucible # + the Crucible's balance report alone
-& $godot --path . --audio-driver Dummy --script res://tools/capture.gd  # one screenshot per screen into docs/verification (~20 s; -- --size=1600x900 for another window)
-```
+Each side has up to six golems on a 3x2 board. Most attacks aim at a row and strike the enemy in the nearest lane. A hammer can't reach the back row while anyone stands in front of it, but a bow can. Statuses decide many fights:
 
-## Promoter capture
+- **Burn** deals damage over time. **Soaked** puts out Burn and slows the golem, which then takes extra magic damage.
+- **Ward** shields, **Regen** heals and **Taunt** draws attacks.
+- **Stun** skips a turn, **Weaken** cuts the damage a golem deals and **Expose** raises the damage it takes.
 
-Promoter uses the shared [Godot capture driver](../godot_toolkit/tools/promo/README.md); this project does not need its own capture script. The game opens on its title screen. Use the game's documented menu, campaign, laboratory and battle flow to stage public features. See the [Promoter plan and update rules](../../local_apps/promoter/adapters/godot/README.md).
+Battles are deterministic: the same teams on the same stage always fight the same battle. If you lose, change the build, not your luck.
 
-From this project root, check whether source changes need an update video:
+![A battle](docs/verification/04_battle.png)
 
-```powershell
-$promoter = (Resolve-Path '..\..\local_apps\promoter').Path
-$project = (Resolve-Path '.').Path
-& "$promoter\scripts\godot-promo.ps1" -Mode status -ProjectRoot $project -ProjectKey spiritwright
-```
+## The campaign
 
-Keep `spiritwright` as the project key for later videos. Put plans and generated media under Promoter's ignored `data/media/` directory.
+**Six regions and 36 stages**, each region with its own map, landmarks, wild spirits and boss:
 
-## Publishing
+| Region | Levels | Boss |
+| --- | --- | --- |
+| Ancient Ruins | 1-5 | the Root Warden |
+| Glimmer Fen | 5-9 | the Fen Mother |
+| Ember Steppe | 7-13 | the Kiln Tyrant |
+| Frostspine Pass | 13-17 | the Crag Sovereign |
+| Storm Crown | 16-20 | the Storm Sovereign |
+| Shattered Shore (post-game) | 18-23 | the Drowned Throne |
 
-`publish.ps1` and `publish-itch.ps1` are thin wrappers around the shared publisher in `../godot_toolkit/publishing/`. `.\publish.ps1 -BuildOnly` exports Web and Windows builds into `builds/publish/`; `.\publish.ps1` also copies the web build to `PREVIEW_ROOT/games/spiritwright` (served at `http://127.0.0.1/games/spiritwright/`) and records the deployment in Project Roost; `-Production` / `-FTP` target production; `publish-itch.ps1` pushes to itch.io. The web build needs the COOP/COEP headers in the toolkit's `web.htaccess`, deployed beside it; a game's own `tools/publishing/web.htaccess` would override it. `-DryRun` changes nothing.
+You begin with **a single golem**: Pyra in a body of kindling. Golem cores found along the way let the laboratory build more, and the team grows to six by the Frostspine. Enemy teams grow with yours.
+
+### Goals beyond winning
+
+- **Challenges:** every stage has two, such as "no golem falls", "only Fire spirits" or "win with three golems or fewer". You can meet them on any win, and they stay met.
+- **Region mastery:** meet every challenge in a region to earn its unique sigil, such as the Warden's Seal, the Kiln Heart or the Tempest Eye.
+- **Feats** apply to a whole playthrough. *Skeleton Crew* means never fielding more than three golems. *Unbroken* means never losing a single golem.
+- **30 achievements**, all tracked in the Codex.
+
+### After the Storm Crown
+
+- **New Game+:** play the campaign again with every wild spirit 15 levels stronger, keeping all your spirits, parts and golems.
+- **The Shattered Shore:** a post-game region of tide caves with its own material and boss sigil.
+- **The Shifting Crucible:** a boss gauntlet that locks your team in place. Every golem on both sides fights at a fixed level, so only the team's composition matters. Each encounter tests something different, such as Sustain, Defence, Status, Speed or Attrition. One loss ends the run. The **Classic Royale** has a fixed order. The **Shifting Royale** draws its encounters, their variants and the final from a seed. There are three tiers (Adept, Master and Grandmaster), and finishing them earns a new spirit, titles and cosmetic vessel finishes.
+
+## Sharing teams
+
+Every result gives a **team code**. Paste it into *Watch a replay* on the title screen to see that exact battle again. Replays change nothing in your save.
+
+## Also in the game
+
+- How to play and first-run tips, each shown once and easy to skip.
+- Synthesised music, sound effects and an ambient soundscape for each region. There are no audio files: all of it is generated when the game starts.
+- Settings for volume, interface size (75-125%), full screen and screen shake, and remappable gamepad buttons. The game is checked at Steam Deck resolution.
+- Saves persist in the browser and on desktop, with automatic backup and recovery.
+
+## More
+
+- Design document: [docs/GAME_DESIGN.md](docs/GAME_DESIGN.md)
+- Development notes (running, checks, data formats, adding regions and Crucible encounters, publishing): [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md)
+- Outstanding work: [TODO.md](TODO.md)
+
+Built in Godot 4.7.
