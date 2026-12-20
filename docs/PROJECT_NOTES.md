@@ -25,7 +25,7 @@ Read before working:
 
 - **Compatibility** renderer (required for the Web export).
 - Exports and headless tooling use the standard (non-mono) editor at `C:\Program Files\Godot\Godot_v4.7.2-stable_win64_console.exe`, or `GODOT_EXE`.
-- Base resolution 1280×720 with `canvas_items` stretch and `expand` aspect. Layouts must work with mouse and touch; do not rely on hover alone for anything essential.
+- Base resolution 1920x1080 with `canvas_items` stretch and `expand` aspect. Layouts must work with mouse and touch; do not rely on hover alone for anything essential.
 - UI text is ASCII only: the web build's default font lacks arrows, bullets and similar glyphs.
 - Data lives in `data/` (`spirits.json` with the player's spirits, elements and temperaments, `spirits_wild.json`, `parts.json`, `campaign.json` with one `regions/<id>.json` per region, `balance.json`, `crucible.json`, `achievements.json` with achievements derived from records that only grow, by `scripts/core/achievements.gd`, so a store's achievements are only a mapping of its ids) with `schema_version`, validated at startup by `scripts/core/catalog.gd`.
 - Combat effects are data-driven (`{"on": "hit", "do": "status", ...}`) rather than bespoke code per spirit.
